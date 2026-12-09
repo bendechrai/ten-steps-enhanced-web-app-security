@@ -1,0 +1,103 @@
+/**
+ * Play the three Ticketbox demos the way the notes say to, and check each attack works with its
+ * step's switch off and fails with it on. The server tests (server/src/steps.test.ts) check the
+ * same attacks without a browser; this checks the stage: the moves, the frames and the inspector.
+ * Also checks, at each stopping point, that everything on screen is large enough to read.
+ *
+ * Needs the server and the presentation running (npm run dev). It resets Ticketbox.
+ *
+ *   node audit/demos.cjs [screenshot-dir]
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const { BASE, openDeck, goTo, smallText } = require('./lib.cjs');
+
+const shots = process.argv[2];
+let failures = 0;
+
+function check(what, ok, detail = '') {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${!ok && detail ? `\n       ${detail}` : ''}`);
+  if (!ok) failures++;
+}
+
+(async () => {
+  const { browser, page, problems } = await openDeck();
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+
+  const settle = (ms = 1200) => page.waitForTimeout(ms);
+  const frame = (pane) => page.frameLocator(`iframe[name="tb-${pane}"]`);
+  const pageText = async (pane) => (await frame(pane).locator('body').innerText()).replace(/\s+/g, ' ');
+  const move = async (label) => { await page.getByRole('button', { name: label, exact: true }).click(); await settle(); };
+  const toggle = async () => { await page.locator('.tb-switch').click(); await settle(); };
+  const inspection = async () => (await page.request.get(`${BASE}/api/ticketbox`)).json();
+  const snap = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
+  const legible = async (where) => {
+    const small = await smallText(page);
+    check(`${where}: everything on screen is readable from the back`, small.length === 0,
+      small.slice(0, 6).map((s) => `"${s.text}" is ${s.size}px (needs ${s.limit})`).join('; '));
+  };
+
+  await page.request.post(`${BASE}/api/ticketbox/reset`);
+
+  // ---------------------------------------------------------------------------------------
+  console.log('\nDemo 3: the search box');
+  await goTo(page, 'demo-3', 0);
+  await settle();
+  let fixes = (await inspection()).fixes;
+  check('opening the demo leaves steps 1 and 2 done and step 3 not yet', fixes.headers && fixes.dependencies && !fixes.injection);
+  await move('Sign in as Eve');
+  await move('Search the attack');
+  check('the attack lists Alice\'s password', (await pageText('b')).includes('correct-horse-battery'));
+  await legible('Demo 3, attacked');
+  await snap('demo3-attacked');
+  await toggle();
+  await move('Search the attack');
+  check('with step 3 fixed, the same search lists nothing secret', !(await pageText('b')).includes('correct-horse-battery'));
+
+  // ---------------------------------------------------------------------------------------
+  console.log('\nDemo 4: a comment for the helpdesk');
+  await goTo(page, 'demo-4', 0);
+  await settle();
+  await move('Sign in as Eve');
+  await move('Post the comment');
+  await move('Sign in as Sam');
+  await move('Open Eve’s ticket');
+  await settle(1500);
+  let loot = (await inspection()).loot;
+  check('Sam opening the ticket sends his session to Eve', loot.some((l) => l.data.includes('tb_session')), JSON.stringify(loot));
+  await page.getByRole('button', { name: 'Behind the scenes' }).click();
+  await settle();
+  await legible('Demo 4, behind the scenes');
+  await snap('demo4-inspector');
+  await page.getByRole('button', { name: 'Browsers' }).click();
+  await page.request.post(`${BASE}/api/ticketbox/reset`);
+  await toggle();
+  await move('Sign in as Eve');
+  await move('Post the comment');
+  await move('Sign in as Sam');
+  await move('Open Eve’s ticket');
+  await settle(1500);
+  loot = (await inspection()).loot;
+  check('with step 4 fixed, nothing reaches Eve', loot.length === 0, JSON.stringify(loot));
+  check('and Sam sees the comment as text', (await pageText('a')).includes('<img src=x onerror='));
+
+  // ---------------------------------------------------------------------------------------
+  console.log('\nDemo 5: whose ticket is this? (60-minute cut)');
+  if (!(await page.evaluate(() => window.__deck.some((s) => s.id === 'demo-5')))) {
+    console.log('skip: this cut has no demo 5; run with TALK=60');
+  } else {
+    await goTo(page, 'demo-5', 0);
+    await settle();
+    await move('Sign in as Eve');
+    await move('Ticket 1041');
+    check('Eve reads Alice\'s billing ticket', (await pageText('b')).includes('8842'));
+    await toggle();
+    await move('Ticket 1041');
+    check('with step 5 fixed, it is not found', (await pageText('b')).includes('not found'));
+  }
+
+  check('no errors in the page', problems.length === 0, problems.slice(0, 5).join('\n       '));
+  await browser.close();
+  console.log(failures ? `\n${failures} check(s) failed.` : '\nEvery demo does what the notes say.');
+  process.exit(failures ? 1 : 0);
+})();

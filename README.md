@@ -1,0 +1,84 @@
+# Ten Key Steps for Enhanced Web App Security
+
+Ben Dechrai's talk and its live demos in one repository. The slides are animated scenes that run
+in the browser, and the demos are a real, deliberately vulnerable helpdesk ("Ticketbox") running
+against a real server, on the same stage.
+
+> Knowing the OWASP Top 10 does not tell you where to start on a codebase with no security
+> headers, unvalidated input and CORS set to *. This is the prioritised checklist I wish I had:
+> ten steps from preventing common vulnerabilities and hardening authentication to CI/CD security
+> and DDoS defence, with live demos of the attacks and the fixes in real code, ordered by impact
+> for effort, so you leave with a plan for Monday morning.
+
+The checklist and every source are in [docs/take-home.md](docs/take-home.md).
+
+## Running it
+
+### With Docker (recommended)
+
+```bash
+docker compose up -d --build
+```
+
+Then open http://localhost:5173. That is the whole talk: one container, one port, serving the
+built presentation, Ticketbox (under `/tb`) and Eve's collector (under `/eve`).
+
+The port is published on this machine only, because Ticketbox is vulnerable on purpose until
+each step's fix is switched on. `TALK_PORT=8080 docker compose up -d` moves it to another port.
+
+For hot reload while working on the talk:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+### Without Docker
+
+Node 22.5 or later (Ticketbox uses the built-in `node:sqlite`).
+
+```bash
+npm install
+npm run dev      # server on 4000, presentation on 5173
+npm test         # every attack in the talk, with its fix off and on
+npm run typecheck
+```
+
+## Presenting
+
+The engine is the one from
+[talk-rock-solid-encryption](https://github.com/bendechrai/talk-rock-solid-encryption): the
+first browser to open the stage owns it, and only its devices (and those it lets in) can reach
+the demos.
+
+| Key | Does |
+| --- | --- |
+| Right, Space, clicker | Next step |
+| Left | Previous step |
+| O or Esc | Outline: every scene, grouped by act, with notes; pick one to go there |
+| S | Notes window, with a pairing code for a phone |
+| A | Show the audience a code to follow along |
+| B | Blank the screen |
+| F | Full screen |
+
+The talk has two cuts: 45 minutes (the default) and 60 (`/?talk=60`, or "Talk length" in the
+notes window). The 60-minute cut adds the live demo for step 5. Both are in
+`presentation/src/scenes/index.tsx`, with the minutes planned for each act.
+
+## How it is laid out
+
+| Folder | What is in it |
+| --- | --- |
+| `shared/src` | The ten steps (title, OWASP category, effort, AI beat), shared by the slides and the server |
+| `server/src/ticketbox` | Ticketbox: each hole sits behind one fix switch, so a demo can flip it live |
+| `server/src/steps.test.ts` | Every attack in the talk: it must work with its fix off and fail with it on |
+| `presentation/src/scenes` | The scenes: opening, the ten steps, the take-home, and the cuts |
+| `presentation/src/demo/Ticketbox.tsx` | The demo scene: two browsers side by side, and what the server saw |
+| `presentation/src/engine` | Deck, timeline, outline; copied from the encryption talk (see `docs/outline-mode.md`) |
+| `presentation/audit` | Browser audits: legibility, notes, screenshots, and the demos played through |
+
+## Docs
+
+- [docs/take-home.md](docs/take-home.md): the checklist the QR code on the last slide opens.
+- [docs/sources.md](docs/sources.md): every number on a slide, and where it comes from.
+- [docs/accuracy-review.md](docs/accuracy-review.md): where the demo simplifies, and why.
+- [docs/outline-mode.md](docs/outline-mode.md): the outline view, and which commit it came from.

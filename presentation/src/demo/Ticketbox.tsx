@@ -1,0 +1,208 @@
+/**
+ * A live demo as a scene: the real Ticketbox, in two browsers side by side, against the real
+ * server. Browser A is the victim (Alice, or Sam from the helpdesk); browser B is Eve.
+ *
+ * Opening a demo sets the server's fix switches to "every step before this one is done", so each
+ * demo starts from where the talk is. The switch in the header turns this step's fix on and off,
+ * live: run the attack, flip the switch, run it again.
+ *
+ * "Behind the scenes" swaps browser A for what the server saw: each request, the SQL it ran, the
+ * headers it sent back, and what reached Eve's collector.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { fixedThrough, STEPS, type Exchange, type FixId, type Inspection } from '@ticketbox/shared';
+import type { Scene } from '../engine/types.ts';
+import { Scope, useShared } from './shared.ts';
+import { usePolling } from './usePolling.ts';
+import './demo.css';
+import './ticketbox.css';
+
+type Pane = 'a' | 'b';
+
+/** A shortcut on a browser's toolbar: go to a page, or send a form, as the presenter would type it. */
+export interface Move {
+  label: string;
+  pane: Pane;
+  path: string;
+  /** Sent as a form POST to `path`, as if typed into the page and submitted. */
+  form?: Record<string, string>;
+}
+
+export interface DemoPlan {
+  step: number;
+  /** Who each browser starts as, for the label above it. */
+  who: Record<Pane, string>;
+  moves: Move[];
+}
+
+const SAM = { email: 'sam@ticketbox.test', password: 'staff-only-please' };
+const ALICE = { email: 'alice@example.com', password: 'correct-horse-battery' };
+const EVE = { email: 'eve@example.net', password: 'eve-was-here' };
+
+/** Moves every demo can use. */
+export const signIn = {
+  alice: (pane: Pane): Move => ({ label: 'Sign in as Alice', pane, path: '/login', form: ALICE }),
+  sam: (pane: Pane): Move => ({ label: 'Sign in as Sam', pane, path: '/login', form: SAM }),
+  eve: (pane: Pane): Move => ({ label: 'Sign in as Eve', pane, path: '/login', form: EVE }),
+};
+
+async function setFixes(fixes: Partial<Record<FixId, boolean>>): Promise<void> {
+  await fetch('/api/fixes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixes) });
+}
+
+function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [path, setPath] = useShared(`path-${pane}`, '/login');
+  const [typed, setTyped] = useState(path);
+  const name = `tb-${pane}`;
+
+  useEffect(() => setTyped(path), [path]);
+
+  // Keep the address bar honest when a link or form inside the page moves it.
+  const onLoad = useCallback(() => {
+    const location = frame.current?.contentWindow?.location;
+    if (!location) return;
+    const here = location.pathname.replace(new RegExp(`^/tb/${pane}`), '') + location.search;
+    if (here && here !== path) setPath(here);
+  }, [pane, path, setPath]);
+
+  const go = (to: string) => {
+    setPath(to);
+    if (frame.current) frame.current.src = `/tb/${pane}${to}`;
+  };
+
+  const run = (move: Move) => {
+    if (!move.form) return go(move.path);
+    // A real form, aimed at this browser's frame, so the browser handles cookies and redirects.
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = `/tb/${pane}${move.path}`;
+    form.target = name;
+    for (const [key, value] of Object.entries(move.form)) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      form.append(input);
+    }
+    document.body.append(form);
+    form.submit();
+    form.remove();
+  };
+
+  return (
+    <section className="tb-browser">
+      <div className="tb-chrome">
+        <span className="tb-who">{who}</span>
+        <form className="tb-address" onSubmit={(event) => { event.preventDefault(); go(typed.startsWith('/') ? typed : `/${typed}`); }}>
+          <input aria-label={`Address in ${who}'s browser`} value={typed} onChange={(event) => setTyped(event.target.value)} spellCheck={false} />
+        </form>
+      </div>
+      {moves.length > 0 && (
+        <div className="tb-moves">
+          {moves.map((move) => <button key={move.label} type="button" className="ghost" onClick={() => run(move)}>{move.label}</button>)}
+        </div>
+      )}
+      <iframe ref={frame} name={name} title={`${who}'s browser`} src={`/tb/${pane}${path}`} onLoad={onLoad} />
+    </section>
+  );
+}
+
+/** The last few requests, newest first, with their SQL and the headers that matter. */
+function Requests({ exchanges }: { exchanges: Exchange[] }) {
+  const shown = exchanges.filter((exchange) => !exchange.path.endsWith('/assets/app.css')).slice(-6).reverse();
+  if (shown.length === 0) return <p className="muted">No requests yet.</p>;
+  return (
+    <ol className="tb-requests">
+      {shown.map((exchange) => (
+        <li key={exchange.id}>
+          <div className="tb-line">
+            <b>{exchange.pane.toUpperCase()}</b> {exchange.method} {exchange.path}
+            <span className={exchange.status >= 400 ? 'tb-status bad' : 'tb-status'}>{exchange.status}</span>
+          </div>
+          {exchange.sql.map((sql, index) => <code key={index} className="tb-sql">{sql}</code>)}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Inspector({ step }: { step: number }) {
+  const load = useCallback(async () => (await fetch('/api/ticketbox')).json() as Promise<Inspection>, []);
+  const { data } = usePolling(load, 800);
+  if (!data) return <section className="inspector tb-inspector"><p className="muted">Asking the server…</p></section>;
+  return (
+    <section className="inspector tb-inspector">
+      <h2>What the server saw</h2>
+      <Requests exchanges={data.exchanges} />
+      <h2>Eve&rsquo;s collector</h2>
+      {data.loot.length === 0
+        ? <p className="muted">Nothing yet.</p>
+        : <ol className="tb-loot">{data.loot.slice(-3).reverse().map((loot) => <li key={loot.id}><code>{loot.data}</code></li>)}</ol>}
+      <h2>Steps done</h2>
+      <ol className="tb-fixes">
+        {STEPS.filter((s) => s.number <= step).map((s) => (
+          <li key={s.number} className={data.fixes[s.fix] ? 'on' : 'off'}>{s.number}</li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function TicketboxDemo({ id, heading, plan }: { id: string; heading: string; plan: DemoPlan }) {
+  const step = STEPS[plan.step - 1];
+  const [fixed, setFixed] = useShared('fixed', false);
+  const [inspecting, setInspecting] = useShared('inspecting', false);
+
+  // Every step before this one is done; this one is as the switch says.
+  useEffect(() => {
+    void setFixes({ ...fixedThrough(plan.step - 1), [step.fix]: fixed });
+  }, [plan.step, step.fix, fixed]);
+
+  const reset = async () => {
+    await fetch('/api/ticketbox/reset', { method: 'POST' });
+    await setFixes({ ...fixedThrough(plan.step - 1), [step.fix]: fixed });
+  };
+
+  return (
+    <div className="demo tb-demo">
+      <header className="demo-header">
+        <h1 className="grow">{heading}</h1>
+        <button type="button" className={fixed ? 'tb-switch on' : 'tb-switch'} aria-pressed={fixed} onClick={() => setFixed(!fixed)}>
+          Step {plan.step}: {fixed ? 'fixed' : 'not yet'}
+        </button>
+        {inspecting && <button type="button" className="ghost" onClick={() => void reset()}>Reset</button>}
+        <button type="button" className="ghost" aria-pressed={inspecting} onClick={() => setInspecting(!inspecting)}>
+          {inspecting ? 'Browsers' : 'Behind the scenes'}
+        </button>
+      </header>
+      <div className="demo-body tb-body">
+        {/* Both browsers stay mounted, so neither loses its page when one is tucked away. */}
+        <div className={inspecting ? 'tb-slot tucked' : 'tb-slot'}>
+          <Scope.Provider value={`${id}/a`}>
+            <Browser pane="a" who={plan.who.a} moves={plan.moves.filter((move) => move.pane === 'a')} />
+          </Scope.Provider>
+        </div>
+        <div className="tb-slot">
+          <Scope.Provider value={`${id}/b`}>
+            <Browser pane="b" who={plan.who.b} moves={plan.moves.filter((move) => move.pane === 'b')} />
+          </Scope.Provider>
+        </div>
+        {inspecting && <Inspector step={plan.step} />}
+      </div>
+    </div>
+  );
+}
+
+function Demo({ id, heading, plan }: { id: string; heading: string; plan: DemoPlan }) {
+  return (
+    <Scope.Provider value={id}>
+      <TicketboxDemo id={id} heading={heading} plan={plan} />
+    </Scope.Provider>
+  );
+}
+
+/** A live Ticketbox demo as a scene. Its id starts with "demo-", so followers get the watch view. */
+export function ticketboxScene(id: string, heading: string, plan: DemoPlan, notes?: string): Scene {
+  return { id, title: heading, notes, View: () => <Demo id={id} heading={heading} plan={plan} />, steps: [] };
+}

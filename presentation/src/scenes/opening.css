@@ -1,0 +1,194 @@
+/* Styles for the opening section (scenes/opening.tsx). Every class starts with "opening-". */
+
+/* ---- Title ---- */
+.opening-title {
+  position: absolute;
+  left: 80px;
+  top: 150px;
+}
+.opening-title h1 {
+  margin: 0;
+  font-size: 124px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.opening-title em { font-style: normal; color: var(--cipher); }
+.opening-title p {
+  margin: 72px 0 0;
+  font-size: 56px;
+  font-weight: 700;
+}
+.opening-title p span {
+  margin-left: 28px;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 48px;
+  color: var(--cipher);
+}
+
+/* ---- Who is this clown? ---- */
+/* Each line is a small drawing, the age it started at, and what it was. */
+.opening-bio-head {
+  position: absolute;
+  left: 216px;
+  top: 172px;
+  width: 96px;
+  text-align: center;
+  font-size: 40px;
+  color: var(--muted);
+}
+.opening-bio {
+  position: absolute;
+  left: 80px;
+  top: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.opening-bio li {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 96px;
+  margin-bottom: 36px;
+  font-size: 56px;
+  white-space: nowrap;
+}
+.opening-bio .icon { flex: none; }
+.opening-bio-age {
+  flex: none;
+  width: 96px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 60px;
+  text-align: center;
+}
+.opening-bio-photo {
+  position: absolute;
+  left: 1340px;
+  top: 220px;
+  width: 460px;
+  margin: 0;
+  text-align: center;
+}
+.opening-bio-photo img {
+  display: block;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  border: 8px solid var(--panel-raised);
+  object-fit: cover;
+}
+.opening-bio-photo strong {
+  display: block;
+  margin-top: 36px;
+  font-size: 60px;
+  font-weight: 700;
+}
+.opening-bio-photo span {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 48px;
+  color: var(--cipher);
+}
+
+/* ---- The hook ---- */
+.opening-title h1 { font-size: 116px; }
+.hook-headers {
+  position: absolute;
+  left: 80px;
+  top: 220px;
+  width: 1040px;
+  margin: 0;
+  padding: 36px 44px;
+  border-radius: 28px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  font: 500 44px/1.45 var(--mono);
+  white-space: pre;
+}
+.hook-headers .dim { color: var(--muted); }
+.hook-headers .bad, .hook-missing li { color: var(--open); }
+.hook-missing {
+  position: absolute;
+  left: 80px;
+  top: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 44px/1.4 var(--mono);
+}
+.hook-missing li:not(.hook-missing-head)::before { content: '\2717  '; }
+.hook-missing .hook-missing-head { color: var(--muted); font-family: 'Space Grotesk', system-ui, sans-serif; }
+.hook-questions {
+  position: absolute;
+  left: 1200px;
+  top: 220px;
+  width: 660px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.hook-questions li {
+  padding: 28px 36px;
+  border-radius: 28px 28px 28px 6px;
+  background: var(--paper, #f2f4f8);
+  color: var(--ink);
+  font-size: 52px;
+  font-weight: 700;
+}
+
+/* ---- The numbers ---- */
+.stats {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 260px;
+  display: flex;
+  gap: 80px;
+}
+.stat { flex: 1; }
+.stat-figure {
+  display: block;
+  font-size: 200px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--cipher);
+}
+.stat-says { margin: 28px 0 0; font-size: 56px; line-height: 1.2; font-weight: 700; }
+.stat-says em { font-style: normal; color: var(--open); }
+.stat-source { margin: 28px 0 0; font-size: 40px; color: var(--muted); }
+.race {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.race-row { display: grid; grid-template-columns: 560px 1fr; column-gap: 56px; align-items: center; }
+.race-row .stat-figure { grid-row: span 2; font-size: 150px; }
+.race-row .stat-says, .race-row .stat-source { margin: 0; }
+.race-them .stat-figure { color: var(--open); }
+
+/* ---- The plan ---- */
+.plan {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 230px;
+  display: flex;
+  gap: 48px;
+}
+.plan-act { flex: 1; padding: 32px 36px; border-radius: 32px; background: var(--panel); border: 2px solid var(--line); }
+.plan-act h2 { margin: 0 0 24px; font-size: 56px; line-height: 1.1; }
+.plan-act h2 small { display: block; margin-top: 10px; font-size: 40px; font-weight: 500; color: var(--cipher); }
+.plan-act ol { margin: 0; padding-left: 72px; font-size: 44px; line-height: 1.55; }
+.plan-act li::marker { color: var(--muted); font-weight: 700; }
