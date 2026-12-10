@@ -5,7 +5,8 @@
  * it, so the inspector can show the audience what an injected search really ran.
  */
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import type { Comment, Exchange, Loot, Ticket, User } from '@ticketbox/shared';
+import type { AssistantResult } from './assistant.ts';
+import type { Comment, Exchange, Loot, Refund, Ticket, User } from '@ticketbox/shared';
 
 const SCHEMA = `
   CREATE TABLE users (
@@ -19,6 +20,10 @@ const SCHEMA = `
   CREATE TABLE comments (
     id INTEGER PRIMARY KEY, ticket_id INTEGER NOT NULL REFERENCES tickets(id),
     author_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL, created_at TEXT NOT NULL
+  );
+  CREATE TABLE refunds (
+    id INTEGER PRIMARY KEY, ticket_id INTEGER NOT NULL REFERENCES tickets(id),
+    amount INTEGER NOT NULL, issued_by TEXT NOT NULL, created_at TEXT NOT NULL
   );
 `;
 
@@ -47,6 +52,8 @@ export class Store {
   private log: string[] | null = null;
   readonly exchanges: Exchange[] = [];
   readonly loot: Loot[] = [];
+  /** The helpdesk assistant's latest draft for each ticket (step 8). */
+  readonly drafts = new Map<number, AssistantResult>();
   private nextExchange = 1;
   private nextLoot = 1;
 
@@ -68,6 +75,7 @@ export class Store {
     COMMENTS.forEach(([id, ticketId, author, body]) => comment.run(id, ticketId, author, body, at(10)));
     this.exchanges.length = 0;
     this.loot.length = 0;
+    this.drafts?.clear();
   }
 
   /** Run one statement. With `params` the values are bound; without, `sql` is run as written. */
@@ -110,5 +118,9 @@ export class Store {
 
   comments(): Comment[] {
     return this.db.prepare('SELECT id, ticket_id AS ticketId, author_id AS authorId, body, created_at AS createdAt FROM comments ORDER BY id').all() as unknown as Comment[];
+  }
+
+  refunds(): Refund[] {
+    return this.db.prepare('SELECT id, ticket_id AS ticketId, amount, issued_by AS issuedBy, created_at AS createdAt FROM refunds ORDER BY id').all() as unknown as Refund[];
   }
 }

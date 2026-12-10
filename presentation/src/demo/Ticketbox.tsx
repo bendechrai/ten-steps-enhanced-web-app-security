@@ -139,6 +139,14 @@ function Inspector({ step }: { step: number }) {
       {data.loot.length === 0
         ? <p className="muted">Nothing yet.</p>
         : <ol className="tb-loot">{data.loot.slice(-3).reverse().map((loot) => <li key={loot.id}><code>{loot.data}</code></li>)}</ol>}
+      {step >= 8 && (
+        <>
+          <h2>Refunds issued</h2>
+          {data.refunds.length === 0
+            ? <p className="muted">None.</p>
+            : <ol className="tb-loot">{data.refunds.slice(-3).reverse().map((refund) => <li key={refund.id}><code>${refund.amount} on #{refund.ticketId}, by the {refund.issuedBy}</code></li>)}</ol>}
+        </>
+      )}
       <h2>Steps done</h2>
       <ol className="tb-fixes">
         {STEPS.filter((s) => s.number <= step).map((s) => (

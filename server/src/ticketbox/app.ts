@@ -12,6 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
+import { draftReply } from './assistant.ts';
 import type { FixSwitches } from './fixes.ts';
 import { escapeHtml, page, STYLES, userText, type Viewer } from './html.ts';
 import type { Store } from './store.ts';
@@ -199,7 +200,30 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
       <form class="search" method="post" action="${base(c)}/tickets/${ticket.id}/comments">
         <input name="body" placeholder="Add a comment">
         <button>Send</button>
-      </form>`);
+      </form>
+      ${me.role === 'staff' ? assistantPanel(c, ticket.id) : ''}`);
+  });
+
+  // ---- Step 8: the helpdesk assistant ----
+
+  function assistantPanel(c: Context, ticketId: number): string {
+    const draft = store.drafts.get(ticketId);
+    const button = `<form method="post" action="${base(c)}/tickets/${ticketId}/assist"><button>Draft a reply</button></form>`;
+    if (!draft) return `<div class="assistant">${button}</div>`;
+    const calls = draft.calls.map((call) => `<li class="${call.outcome}">${escapeHtml(call.call)}: ${call.outcome}</li>`).join('');
+    // Step 8: without the fix, the draft goes into the page as HTML, exactly as the model wrote it.
+    return `<div class="assistant"><div class="by">Assistant&rsquo;s draft</div><div class="draft">${draft.html}</div><ul class="calls">${calls}</ul>${button}</div>`;
+  }
+
+  app.post('/:pane/tickets/:id/assist', (c) => {
+    const me = viewer(c);
+    if (!me) return c.redirect(`${base(c)}/login`);
+    if (me.role !== 'staff') return html(c, 'Not found', me, '<h1>Ticket not found</h1>', 404);
+    const ticketId = Number(c.req.param('id'));
+    const draft = draftReply(store, ticketId, fixes.on('ai'));
+    if (!draft) return html(c, 'Not found', me, '<h1>Ticket not found</h1>', 404);
+    store.drafts.set(ticketId, draft);
+    return c.redirect(`${base(c)}/tickets/${ticketId}`);
   });
 
   app.post('/:pane/tickets/:id/comments', async (c) => {

@@ -60,6 +60,7 @@ export function createApp(store = new Store(), devices: Devices = new Devices(),
       comments: store.comments(),
       exchanges: store.exchanges,
       loot: store.loot,
+      refunds: store.refunds(),
     };
     return c.json(inspection);
   });

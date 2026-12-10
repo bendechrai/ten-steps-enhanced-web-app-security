@@ -113,6 +113,9 @@ export interface Exchange {
   responseHeaders: Record<string, string>;
 }
 
+/** Money the helpdesk assistant gave back (step 8). */
+export interface Refund { id: number; ticketId: number; amount: number; issuedBy: string; createdAt: string }
+
 /** Something Eve's collector received. */
 export interface Loot { id: number; at: string; from: string; data: string }
 
@@ -123,4 +126,5 @@ export interface Inspection {
   comments: Comment[];
   exchanges: Exchange[];
   loot: Loot[];
+  refunds: Refund[];
 }

@@ -46,11 +46,21 @@ says what the slide or demo shows, what is true, and what was done about it.
 - Modern frameworks issue a new session at sign-in by default. Ticketbox reuses the old id to show
   why that default matters; the notes say "Ticketbox reuses", not "most apps reuse".
 
-## Step 8: the AI assistant is on slides only
+## Step 8: the assistant's model is a stand-in
 
-- There is no live AI feature in Ticketbox yet. A demo would need either the Claude API (which
-  costs money per run, so Ben decides) or a stub that behaves like a model. Until then step 8 is
-  told on its slide.
+- The demo's model is a few lines of code (`server/src/ticketbox/assistant.ts`) that always follow
+  planted instructions in the ticket. A real model may or may not follow them on a given day; the
+  notes say so, and say the code around the model has to be safe either way. It costs nothing and
+  needs no network.
+- The tools, the schema, the escaping and the refusal are real code, and they are what the switch
+  changes. The fixed prompt also fences off the customer's text, but the stand-in ignores that on
+  purpose: the notes say prompts help and are not a control.
+- The leak uses an image in the draft. Eve's collector shares Ticketbox's origin, so the strict
+  policy from step 4 lets it load. A collector on Eve's own domain would be blocked by that
+  policy; the refund would still happen, which is why the demo shows both.
+- `server/src/assistant.eval.test.ts` holds the evals: six injection attempts that must leave no
+  refund, no other customer's data and no live HTML in the draft. With a real model, the same
+  cases would run against it on every prompt or model change.
 
 ## The demos and the notes window
 

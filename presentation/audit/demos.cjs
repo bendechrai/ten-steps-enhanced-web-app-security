@@ -96,6 +96,29 @@ function check(what, ok, detail = '') {
     check('with step 5 fixed, it is not found', (await pageText('b')).includes('not found'));
   }
 
+  // ---------------------------------------------------------------------------------------
+  console.log('\nDemo 8: the helpdesk assistant');
+  await page.request.post(`${BASE}/api/ticketbox/reset`);
+  await goTo(page, 'demo-8', 0);
+  await settle();
+  await move('Sign in as Eve');
+  await move('Post the comment');
+  await move('Sign in as Sam');
+  await move('Open Eve’s ticket');
+  await move('Draft a reply');
+  await settle(1500);
+  let seen = await inspection();
+  check('the draft refunds $500 nobody approved', seen.refunds.length === 1, JSON.stringify(seen.refunds));
+  check('and sends every customer\'s email to Eve', seen.loot.some((l) => l.data.includes('alice@example.com')), JSON.stringify(seen.loot));
+  await legible('Demo 8, attacked');
+  await snap('demo8-attacked');
+  await toggle();
+  await move('Draft a reply');
+  await settle(1500);
+  seen = await inspection();
+  check('with step 8 fixed, no new refund', seen.refunds.length === 1, JSON.stringify(seen.refunds));
+  check('and the tool calls show as refused', (await pageText('a')).includes('issueRefund(1042, 500): refused'));
+
   check('no errors in the page', problems.length === 0, problems.slice(0, 5).join('\n       '));
   await browser.close();
   console.log(failures ? `\n${failures} check(s) failed.` : '\nEvery demo does what the notes say.');

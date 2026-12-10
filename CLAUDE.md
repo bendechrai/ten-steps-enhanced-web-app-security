@@ -33,6 +33,10 @@ The same five tests as the encryption talk, adapted to this one.
 - AI in this talk: say where it helps, and what to check when it does. Frame the risks as things
   developers must check and guard (prompt injection, output handling, evals), not as claims that
   AI tools fail.
+- Do not mention vulnerabilities or issues that AI models have found in encryption or
+  cryptographic code, anywhere: slides, notes, stats, docs or examples of how AI helps.
+- The step 8 demo's model is a stand-in, and the slides and notes say so. Never present it as
+  Claude or any named model.
 - UK spelling, and no em-dashes, in slides, notes and docs.
 
 ## Rules for Ticketbox

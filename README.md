@@ -61,7 +61,8 @@ the demos.
 | F | Full screen |
 
 The talk has two cuts: 45 minutes (the default) and 60 (`/?talk=60`, or "Talk length" in the
-notes window). The 60-minute cut adds the live demo for step 5. Both are in
+notes window). Both have live demos for steps 3, 4 and 8; the 60-minute cut adds step 5's.
+The step 8 demo's model is a stand-in written in code, so it needs no API key and costs nothing. Both are in
 `presentation/src/scenes/index.tsx`, with the minutes planned for each act.
 
 ## How it is laid out

@@ -165,7 +165,7 @@ const TELLING: Record<number, Telling> = {
     ),
     check: 'Treat what the model reads, and what it writes, as untrusted',
     notes: [
-      'Step 8, act three: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, or Eve, is writing part of the prompt.',
+      'Step 8, act three: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, or Eve, is writing part of the prompt. I will show you in a moment.',
       'Three rules. Give it the fewest tools it needs: it can read a ticket, it cannot issue a refund. Treat its output like user input: validate it against a schema and encode it, never render it raw. And write evals: a set of injection attempts that run in CI, like any other test.',
       'This is the same lesson as steps 3 and 4, one layer up. Prompt injection is injection. Unsafe output handling is XSS. The model is not the security boundary: your code around it is.',
     ],
