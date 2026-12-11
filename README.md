@@ -86,7 +86,7 @@ service `web`, built from this branch with the Dockerfile's `talk` stage. It dep
 
 | Folder | What is in it |
 | --- | --- |
-| `shared/src` | The ten steps (title, OWASP category, effort, AI beat), shared by the slides and the server |
+| `shared/src` | The ten steps (title, OWASP category, effort), shared by the slides and the server |
 | `server/src/ticketbox` | Ticketbox: each hole sits behind one fix switch, so a demo can flip it live |
 | `server/src/steps.test.ts` | Every attack in the talk: it must work with its fix off and fail with it on |
 | `presentation/src/scenes` | The scenes: opening, the ten steps, the take-home, and the cuts |

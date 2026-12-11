@@ -37,7 +37,7 @@
 }
 .step-hole b { color: var(--open); }
 
-.step-ai {
+.step-check {
   position: absolute;
   left: 1180px;
   right: 80px;
@@ -48,14 +48,14 @@
   background: var(--panel);
   border: 3px solid var(--cipher);
 }
-.step-ai-check { border-color: var(--open); }
-.step-ai h2 { margin: 0 0 12px; font-size: 44px; color: var(--cipher); }
-.step-ai-check h2 { color: var(--open); }
-.step-ai p { margin: 0; font-size: 40px; line-height: 1.25; }
-.step-ai .step-ai-then { margin-top: 16px; color: var(--muted); }
-.step-ai .step-ai-then b { color: var(--text); }
+.step-check-ai { border-color: var(--open); }
+.step-check h2 { margin: 0 0 12px; font-size: 44px; color: var(--cipher); }
+.step-check-ai h2 { color: var(--open); }
+.step-check p { margin: 0; font-size: 40px; line-height: 1.25; }
+.step-check .step-check-then { margin-top: 16px; color: var(--muted); }
+.step-check .step-check-then b { color: var(--text); }
 
-/* Code on a step slide stops short of the AI panel. */
+/* Code on a step slide stops short of the check panel. */
 [id^='step-'][id$='-fix'].code-card { max-width: 1060px; white-space: pre-wrap; }
 
 /* ---- The running checklist ---- */

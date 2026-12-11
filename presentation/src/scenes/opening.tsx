@@ -221,7 +221,7 @@ const ai: Scene = {
   steps: [
     {
       notes:
-        'But the same report: organisations that use AI and automation in their security work save almost two million dollars per breach. So the question is not whether to use AI. It is where it helps, and where its work needs checking. Each step tonight has both.',
+        'But the same report: organisations that use AI and automation in their security work save almost two million dollars per breach. So the question is not whether to use AI. It is what needs checking when you do, and step 8 is where we dig into that.',
       build: (tl) => { pop(tl, '#ai-saves'); },
     },
   ],

@@ -43,7 +43,7 @@ says what the slide or demo shows, what is true, and what was done about it.
 ## Step 1 and step 4: the content security policy
 
 - Step 1 turns the policy on in **report-only** mode; step 4 **enforces** it. That is the order the
-  step 1 AI beat recommends (try a generated policy in report-only first), and it keeps the step 4
+  step 1 check recommends (run the policy report-only for a week first), and it keeps the step 4
   attack working until step 4's own fix.
 
 ## Step 4: the stolen cookie

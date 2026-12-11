@@ -22,8 +22,6 @@ export interface Step {
   /** The effort band on the slide, in Ben's words. */
   takes: string;
   effort: Effort;
-  /** How AI helps with this step, or, for step 8, the step itself. */
-  ai: string;
 }
 
 export const ACTS: Record<Act, string> = {
@@ -36,52 +34,42 @@ export const STEPS: Step[] = [
   {
     number: 1, fix: 'headers', act: 1, title: 'Send security headers, and stop CORS *',
     owasp: 'A02 Security Misconfiguration', takes: 'Minutes', effort: 'Monday',
-    ai: 'Have an agent draft a CSP from the resources the app really loads, then run it in report-only mode first',
   },
   {
     number: 2, fix: 'dependencies', act: 1, title: 'Patch dependencies automatically, and gate the pipeline',
     owasp: 'A03 Software Supply Chain Failures', takes: 'An hour', effort: 'Monday',
-    ai: 'AI triages which alerts reach your code; the same CI gates check every change, whoever or whatever wrote it',
   },
   {
     number: 3, fix: 'injection', act: 2, title: 'Validate input at the edge, and parameterise queries',
     owasp: 'A05 Injection', takes: 'A day', effort: 'This sprint',
-    ai: 'Have an agent write schemas from your routes, and turn the attack payloads into tests',
   },
   {
     number: 4, fix: 'xss', act: 2, title: 'Encode output, and lock down the browser',
     owasp: 'A05 Injection (XSS)', takes: 'A day', effort: 'This sprint',
-    ai: 'An AI security review on every pull request, with a human approving',
   },
   {
     number: 5, fix: 'access', act: 2, title: 'Check access on every request, shadow APIs included',
     owasp: 'A01 Broken Access Control', takes: 'Days', effort: 'This sprint',
-    ai: 'Have an agent list every route and who may call it, then diff that against the code',
   },
   {
     number: 6, fix: 'sessions', act: 2, title: 'Harden sign-in and sessions',
     owasp: 'A07 Authentication Failures', takes: 'Days', effort: 'This sprint',
-    ai: 'Passkeys and session rules are mostly configuration; AI writes the migration and its tests',
   },
   {
     number: 7, fix: 'secrets', act: 2, title: 'Keep secrets and sensitive data out of reach',
     owasp: 'A04 Cryptographic Failures', takes: 'Days', effort: 'This sprint',
-    ai: 'Secret scanning on every push; AI maps where personal data flows',
   },
   {
     number: 8, fix: 'ai', act: 3, title: 'Treat your AI features as untrusted input and output',
     owasp: 'LLM01, LLM05, LLM06', takes: 'Days', effort: 'This quarter',
-    ai: 'Prompt injection, output handling, least-privilege tools, and evals in CI',
   },
   {
     number: 9, fix: 'rateLimit', act: 3, title: 'Rate-limit, and defend against bots and DDoS',
     owasp: 'LLM10 Unbounded Consumption', takes: 'Days', effort: 'This quarter',
-    ai: 'The same limits protect your AI endpoints from a runaway token bill',
   },
   {
     number: 10, fix: 'logging', act: 3, title: 'Log, alert, and practise the response',
     owasp: 'A09 Security Logging and Alerting Failures', takes: 'Ongoing', effort: 'This quarter',
-    ai: 'AI summarises the incident timeline; your logs must never hold secrets from prompts',
   },
 ];
 

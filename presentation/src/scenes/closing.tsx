@@ -38,7 +38,7 @@ const takeHome: Scene = {
   id: 'close-checklist',
   title: 'Your plan for Monday morning',
   notes:
-    'So here is the whole plan. Monday: headers and CORS, and dependency updates with a gate in CI. This sprint: input, output, access, sessions, secrets. This quarter: your AI features, rate limits, and logging with a practised response. In every one, use AI to do the thorough, boring part, and check its work with the same tests and reviews as anyone else’s.',
+    'So here is the whole plan. Monday: headers and CORS, and dependency updates with a gate in CI. This sprint: input, output, access, sessions, secrets. This quarter: your AI features, rate limits, and logging with a practised response. Steps 1 and 2 take a morning. Start there.',
   View: TakeHomeView,
   steps: [],
 };

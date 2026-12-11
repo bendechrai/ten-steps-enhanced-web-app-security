@@ -1,7 +1,7 @@
 /**
- * One scene per step: the hole, the fix, and the AI beat (where AI helps with this step, and
- * what to check when it does). A running checklist along the bottom shows how far the talk has
- * come, so the audience always knows where they are in the ten.
+ * One scene per step: the hole, the fix, and how to check the fix holds. AI comes up only where
+ * it belongs to the step (step 8 is about it). A running checklist along the bottom shows how far
+ * the talk has come, so the audience always knows where they are in the ten.
  *
  * The fix on each slide is the code Ticketbox's switch runs (server/src/ticketbox), shortened to
  * what fits at 40 pixels. Keep the two in step.
@@ -32,9 +32,11 @@ interface Telling {
   hole: string;
   /** The fix, as a few lines of code. */
   fix: ReactNode;
-  /** What to check when AI helped write the fix. For step 8, what to check about the AI feature. */
+  /** How to know the fix holds, shown in the panel beside the code. */
   check: string;
-  /** Speaker notes: the opening, after the fix appears, and after the AI beat appears. */
+  /** Step 8 only: the rules for an AI feature, shown above its check. */
+  rules?: string;
+  /** Speaker notes: the opening, after the fix appears, and after the check appears. */
   notes: [string, string, string];
 }
 
@@ -49,11 +51,11 @@ const TELLING: Record<number, Telling> = {
         Access-Control-Allow-Origin: <span className="hl">an allow-list</span>
       </>
     ),
-    check: 'Run the new policy report-only for a week before you enforce it',
+    check: 'Run the policy report-only for a week, then enforce it',
     notes: [
       'Step 1: headers and CORS. Remember the curl output from the start. Star does not even work once cookies are involved, so the code that "fixed" CORS echoes back whatever origin asked, with credentials. Any site your user visits can read their tickets. Let me show you.',
       'The fix is configuration: an allow-list of origins, and the headers browsers already know how to enforce. HSTS, nosniff, a referrer policy, and a content security policy. Minutes of work.',
-      'Where AI helps: have an agent read what the app really loads, scripts, fonts, images, and draft the policy. Then run it report-only first, because a policy that breaks checkout gets turned off and never turned back on. We will switch it to enforcing in step 4.',
+      'Before you enforce a content security policy, run it report-only for a week and read the reports, because a policy that breaks checkout gets turned off and never turned back on. We will switch it to enforcing in step 4.',
     ],
   },
   2: {
@@ -67,11 +69,11 @@ const TELLING: Record<number, Telling> = {
         <span className="hl">npm audit --audit-level=high</span>
       </>
     ),
-    check: 'The same gates run on every change, whoever or whatever wrote it',
+    check: 'The same gates run on every change, whoever wrote it',
     notes: [
       'Step 2: dependencies. Remember the 31 percent: exploited vulnerabilities are now the top way in, and most of the code you ship is code you did not write.',
       'Turn on automatic update pull requests, and make the pipeline fail on a high-severity advisory. An hour, and it keeps working while you sleep.',
-      'AI is good at the triage: which of these forty alerts actually reaches our code? And here is the check: code an assistant wrote goes through the same gates as code a person wrote. Tests, audit, review. Nothing gets a pass because it looks confident.',
+      'And make the gate apply to everything: every change goes through the same tests, audit and review, whoever wrote it. Nothing gets a pass because it looks finished.',
     ],
   },
   3: {
@@ -87,7 +89,7 @@ const TELLING: Record<number, Telling> = {
     notes: [
       'Step 3: input. On to act two. The search box in Ticketbox takes what you type and puts it straight into a SQL string. Let me show you.',
       'Two fixes, and you want both. Validate at the edge: a schema that says what a search is. And bind parameters, so input can never become SQL, whatever slips past the schema.',
-      'An agent will happily write schemas for every route from the code you already have. The check is the tests: take the payload I just used, and every one like it, and make them tests that fail before the fix and pass after. Then you know the fix is real, not just plausible.',
+      'Then take the payload I just used, and every one like it, and make them tests that fail before the fix and pass after. Then you know the fix is real, not just plausible.',
     ],
   },
   4: {
@@ -99,11 +101,11 @@ const TELLING: Record<number, Telling> = {
         Content-Security-Policy: script-src <span className="hl">'self'</span>
       </>
     ),
-    check: 'An AI review on every pull request, and a human who approves it',
+    check: 'One encoder for all user content, and the policy now enforced',
     notes: [
       'Step 4: output. Same app, different hole. Comments are rendered as HTML. And the people who read every ticket are the staff, the accounts with the most access.',
       'Three layers. Encode output by default, so a comment is text. Mark the session cookie HttpOnly, so a script cannot read it even if one gets in. And now enforce the content security policy from step 1, so an inline script does not run at all.',
-      'This is where an AI reviewer on pull requests earns its keep: it is good at spotting a raw HTML render. But it is a reviewer, not the approver. A person still owns the merge.',
+      'Make encoding the default, not something each developer has to remember: one place that renders user content, and a review rule that questions any raw HTML render.',
     ],
   },
   5: {
@@ -115,11 +117,11 @@ const TELLING: Record<number, Telling> = {
         <span className="dim">// and delete /api/v0/export</span>
       </>
     ),
-    check: 'Diff the list of routes an agent finds against the ones you meant to have',
+    check: 'List every route and who may call it, then compare with what you meant',
     notes: [
       'Step 5: access control. Number one on the OWASP list, and the easiest to miss in review, because the code that is missing is the bug. Eve is a customer. Let us see what Eve can read.',
       'Check on every request, on the server, that this user may see this thing. Return not found rather than forbidden, so you do not confirm it exists. And the export route that nobody remembers: delete it.',
-      'Here an agent is great at the boring, thorough part: list every route, what it returns, and who is allowed to call it. You compare that with what you meant. The route you did not know about is the one that gets you.',
+      'This is a good job for a coding agent: the boring, thorough part, listing every route, what it returns and who may call it. You compare that list with what you meant. The route you did not know about is the one that gets you.',
     ],
   },
   6: {
@@ -135,7 +137,7 @@ const TELLING: Record<number, Telling> = {
     notes: [
       'Step 6: sign-in and sessions. Ticketbox reuses whatever session id the browser already had when you sign in. If Eve can plant one, she shares your session the moment you log in.',
       'Issue a new session id at sign-in. SameSite Lax on the cookie. And when you have the time: passkeys, which take phishing off the table for sign-in.',
-      'Most of this is configuration in whatever auth library you use, and AI writes good migrations and tests for it. Make the tests sign in as every role and poke at every other role’s pages.',
+      'Most of this is configuration in whatever auth library you use. Then make the tests sign in as every role and poke at every other role’s pages.',
     ],
   },
   7: {
@@ -147,11 +149,11 @@ const TELLING: Record<number, Telling> = {
         store <span className="hl">only the last four digits</span>
       </>
     ),
-    check: 'Never paste a real secret into a prompt; scan prompts and logs too',
+    check: 'No real secret in the repository, a log, or a prompt',
     notes: [
       'Step 7: secrets and sensitive data. Every codebase I inherit has a key in its history somewhere. And data you do not need is data you can leak.',
       'Turn on push protection for secrets. Load keys from a secrets manager. Keep the smallest amount of personal data that does the job: the last four digits, not the card.',
-      'AI is good at mapping where personal data flows through a codebase. And the new place secrets leak is prompts and logs: treat both as places a secret must never go.',
+      'And if you are building AI features, prompts are a new place secrets leak. Treat prompts and logs like the repository: places a secret must never go.',
     ],
   },
   8: {
@@ -164,6 +166,7 @@ const TELLING: Record<number, Telling> = {
       </>
     ),
     check: 'Treat what the model reads, and what it writes, as untrusted',
+    rules: 'Prompt injection, output handling, least-privilege tools, and evals in CI',
     notes: [
       'Step 8, act three: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, or Eve, is writing part of the prompt. I will show you in a moment.',
       'Three rules. Give it the fewest tools it needs: it can read a ticket, it cannot issue a refund. Treat its output like user input: validate it against a schema and encode it, never render it raw. And write evals: a set of injection attempts that run in CI, like any other test.',
@@ -194,18 +197,17 @@ const TELLING: Record<number, Telling> = {
         <span className="dim">// and rehearse who does what</span>
       </>
     ),
-    check: 'Use AI to summarise the timeline; keep secrets and prompts out of the logs',
+    check: 'No secrets or prompts in the logs, and the response rehearsed once',
     notes: [
       'Step 10: logs and response. Everything so far makes an attack less likely. This one is for the day it happens anyway.',
       'Log security events, not just errors: denied access, failed sign-ins, the validation failures from step 3. Alert on the patterns. And practise once: who gets woken up, and what do they do first.',
-      'AI is very good at turning a pile of logs into a timeline when you are tired and under pressure. Which is one more reason your logs must not hold secrets, or the prompts from step 8.',
+      'And watch what you log. Your logs must not hold secrets, or the prompts from step 8, because the logs are what everyone reads during an incident.',
     ],
   },
 };
 
 function StepView({ step }: { step: Step }) {
   const telling = TELLING[step.number];
-  const isAi = step.fix === 'ai';
   return (
     <>
       <header className="step-head">
@@ -220,10 +222,10 @@ function StepView({ step }: { step: Step }) {
       </header>
       <p className="step-hole"><b>The hole:</b> {telling.hole}</p>
       <CodeCard id={`step-${step.number}-fix`} left={80} top={540} hidden>{telling.fix}</CodeCard>
-      <aside className={isAi ? 'step-ai step-ai-check' : 'step-ai'} id={`step-${step.number}-ai`} style={{ opacity: 0 }}>
-        <h2>{isAi ? 'Where AI needs checks' : 'How AI helps'}</h2>
-        <p>{step.ai}</p>
-        <p className="step-ai-then"><b>Check:</b> {telling.check}</p>
+      <aside className={telling.rules ? 'step-check step-check-ai' : 'step-check'} id={`step-${step.number}-check`} style={{ opacity: 0 }}>
+        <h2>{telling.rules ? 'Where AI needs checks' : 'Check'}</h2>
+        {telling.rules && <p>{telling.rules}</p>}
+        <p className={telling.rules ? 'step-check-then' : undefined}>{telling.rules && <b>Check: </b>}{telling.check}</p>
       </aside>
       <Checklist current={step.number} />
     </>
@@ -231,7 +233,7 @@ function StepView({ step }: { step: Step }) {
 }
 
 function stepScene(step: Step): Scene {
-  const [opening, afterFix, afterAi] = TELLING[step.number].notes;
+  const [opening, afterFix, afterCheck] = TELLING[step.number].notes;
   return {
     id: `step-${step.number}`,
     title: `Step ${step.number}: ${step.title}`,
@@ -239,7 +241,7 @@ function stepScene(step: Step): Scene {
     View: () => <StepView step={step} />,
     steps: [
       { notes: afterFix, build: (tl) => { show(tl, `#step-${step.number}-fix`); } },
-      { notes: afterAi, build: (tl) => { show(tl, `#step-${step.number}-ai`); } },
+      { notes: afterCheck, build: (tl) => { show(tl, `#step-${step.number}-check`); } },
     ],
   };
 }

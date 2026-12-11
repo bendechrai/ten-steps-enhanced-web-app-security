@@ -30,7 +30,9 @@ The same five tests as the encryption talk, adapted to this one.
 - Red (`--open`) is a hole that is open; green (`--fixed`) is a fix that is on.
 - A step is one click. Advance one idea per step, in the order Ben says it.
 - Every figure on screen names its source on screen, at 40 pixels or more.
-- AI in this talk: say where it helps, and what to check when it does. Frame the risks as things
+- AI in this talk: only where it belongs to a step, woven into that step (step 8 is about it).
+  No "how AI helps" panel on every step: Ben says that reads as AI marketing, which conference
+  audiences dislike. Frame the risks as things
   developers must check and guard (prompt injection, output handling, evals), not as claims that
   AI tools fail.
 - Do not mention vulnerabilities or issues that AI models have found in encryption or
