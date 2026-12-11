@@ -228,7 +228,7 @@ const ai: Scene = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Who is this clown?
+// A bit about me
 // ---------------------------------------------------------------------------------------------
 
 const BIO = [
@@ -242,7 +242,7 @@ const BIO = [
 function BioView() {
   return (
     <>
-      <SceneTitle>Who is this clown?</SceneTitle>
+      <SceneTitle>A bit about me</SceneTitle>
       <div className="opening-bio-head">age</div>
       <ol className="opening-bio">
         {BIO.map((row) => (
@@ -266,7 +266,7 @@ function BioView() {
 
 const bio: Scene = {
   id: 'open-bio',
-  title: 'Who is this clown?',
+  title: 'A bit about me',
   notes:
     'So that is why it matters. Who am I to tell you? Hi, I am Ben. Coding since I was 12, breaking software since I was 15, and I have cared about security and privacy for most of that. I have run tech events, so thank the crew. And I set my hair on fire at a tech festival when I was 40, so do not trust everything I say: check it. I am bendechrai everywhere.',
   View: BioView,
