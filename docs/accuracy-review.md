@@ -15,11 +15,25 @@ says what the slide or demo shows, what is true, and what was done about it.
   notes say so. The hook keeps `*` because it is what people recognise, and step 1 explains the
   difference.
 
-## Step 1: no live demo yet
+## Step 1: Eve's site is the same server on a second address
 
-- A cross-origin read needs two origins. The stage serves everything from one, so a step 1 demo
-  needs a second address (`localhost` and `127.0.0.1` locally, or a second domain when hosted).
-  Until then step 1 is told on its slide, and the server test checks the headers.
+- A cross-origin read needs two origins. Locally the stage is `http://localhost:5173` and Eve's
+  site is `http://127.0.0.1:5173`: one server, but different sites to the browser. Hosted, two
+  domains point at the one service (`TALK_ORIGIN` and `TALK_EVE_ORIGIN`). Open the stage at
+  `localhost`, not `127.0.0.1`, or Eve's site has nowhere else to live.
+- **Third-party cookies:** the attack needs Alice's browser to send her Ticketbox cookie on a
+  request from another site. Chrome still does by default; Safari, and Chrome with third-party
+  cookies blocked, do not. That is true of the real attack as well, and it is part of why step 6
+  sets `SameSite=Lax`. Present from Chrome with default settings.
+- In the talk, Eve's page sits in a frame inside the stage. In real life it would be its own tab.
+  To the browser it is a cross-site request either way.
+- **The collector:** Eve's page hands what it read to the stage with `postMessage`, and the stage
+  files it in Eve's collector. In real life her page would send it to her own server. The stage
+  forwards it because a cross-site request cannot carry the presenter's device cookie, and the
+  server only lets the presenter's devices into the demos.
+- **The gate:** that same device check would stop Eve's site reading the tickets at all. So the
+  server lets one request through without it: `GET /tb/a|b/api/tickets` from Eve's origin. Without
+  Alice's session cookie, which only exists on the stage, it answers 401.
 
 ## Step 1 and step 4: the content security policy
 

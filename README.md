@@ -61,7 +61,10 @@ the demos.
 | F | Full screen |
 
 The talk has two cuts: 45 minutes (the default) and 60 (`/?talk=60`, or "Talk length" in the
-notes window). Both have live demos for steps 3, 4 and 8; the 60-minute cut adds step 5's.
+notes window). Both have live demos for steps 1, 3, 4 and 8; the 60-minute cut adds step 5's.
+Step 1's demo needs a second address for the same server: open the stage at http://localhost:5173
+and Eve's site uses http://127.0.0.1:5173. Hosted, set `TALK_ORIGIN` and `TALK_EVE_ORIGIN` to two
+domains pointing at the service, and add both to `VITE_ALLOWED_HOSTS` if Vite serves it.
 The step 8 demo's model is a stand-in written in code, so it needs no API key and costs nothing. Both are in
 `presentation/src/scenes/index.tsx`, with the minutes planned for each act.
 

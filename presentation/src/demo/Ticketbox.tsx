@@ -26,6 +26,8 @@ export interface Move {
   path: string;
   /** Sent as a form POST to `path`, as if typed into the page and submitted. */
   form?: Record<string, string>;
+  /** Load `path` from Eve's site, a different origin, rather than from Ticketbox (step 1). */
+  site?: 'eve';
 }
 
 export interface DemoPlan {
@@ -46,6 +48,17 @@ export const signIn = {
   eve: (pane: Pane): Move => ({ label: 'Sign in as Eve', pane, path: '/login', form: EVE }),
 };
 
+/** Eve's site lives on another origin; the server says which. Asked once. */
+let eveOriginAsked: Promise<string | null> | null = null;
+function useEveOrigin(): string | null {
+  const [origin, setOrigin] = useState<string | null>(null);
+  useEffect(() => {
+    eveOriginAsked ??= fetch('/api/eve-origin').then((response) => response.json()).then((body: { origin: string | null }) => body.origin).catch(() => null);
+    void eveOriginAsked.then(setOrigin);
+  }, []);
+  return origin;
+}
+
 async function setFixes(fixes: Partial<Record<FixId, boolean>>): Promise<void> {
   await fetch('/api/fixes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixes) });
 }
@@ -58,20 +71,32 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
 
   useEffect(() => setTyped(path), [path]);
 
-  // Keep the address bar honest when a link or form inside the page moves it.
+  const eve = useEveOrigin();
+
+  // Keep the address bar honest when a link or form inside the page moves it. Eve's site is
+  // another origin, so its address cannot be read: the bar keeps the one we sent it to.
   const onLoad = useCallback(() => {
-    const location = frame.current?.contentWindow?.location;
-    if (!location) return;
-    const here = location.pathname.replace(new RegExp(`^/tb/${pane}`), '') + location.search;
+    let here: string;
+    try {
+      const location = frame.current?.contentWindow?.location;
+      if (!location || location.origin !== window.location.origin) return;
+      here = location.pathname.replace(new RegExp(`^/tb/${pane}`), '') + location.search;
+    } catch {
+      return;
+    }
     if (here && here !== path) setPath(here);
   }, [pane, path, setPath]);
 
+  /** A Ticketbox path, or a whole address on another origin. */
+  const src = (to: string) => (/^https?:\/\//.test(to) ? to : `/tb/${pane}${to}`);
+
   const go = (to: string) => {
     setPath(to);
-    if (frame.current) frame.current.src = `/tb/${pane}${to}`;
+    if (frame.current) frame.current.src = src(to);
   };
 
   const run = (move: Move) => {
+    if (move.site === 'eve') return eve ? go(`${eve}${move.path}`) : undefined;
     if (!move.form) return go(move.path);
     // A real form, aimed at this browser's frame, so the browser handles cookies and redirects.
     const form = document.createElement('form');
@@ -94,7 +119,7 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
     <section className="tb-browser">
       <div className="tb-chrome">
         <span className="tb-who">{who}</span>
-        <form className="tb-address" onSubmit={(event) => { event.preventDefault(); go(typed.startsWith('/') ? typed : `/${typed}`); }}>
+        <form className="tb-address" onSubmit={(event) => { event.preventDefault(); go(typed.startsWith('/') || /^https?:\/\//.test(typed) ? typed : `/${typed}`); }}>
           <input aria-label={`Address in ${who}'s browser`} value={typed} onChange={(event) => setTyped(event.target.value)} spellCheck={false} />
         </form>
       </div>
@@ -103,7 +128,7 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
           {moves.map((move) => <button key={move.label} type="button" className="ghost" onClick={() => run(move)}>{move.label}</button>)}
         </div>
       )}
-      <iframe ref={frame} name={name} title={`${who}'s browser`} src={`/tb/${pane}${path}`} onLoad={onLoad} />
+      <iframe ref={frame} name={name} title={`${who}'s browser`} src={src(path)} onLoad={onLoad} />
     </section>
   );
 }
@@ -166,6 +191,18 @@ function TicketboxDemo({ id, heading, plan }: { id: string; heading: string; pla
   useEffect(() => {
     void setFixes({ ...fixedThrough(plan.step - 1), [step.fix]: fixed });
   }, [plan.step, step.fix, fixed]);
+
+  // Step 1: what Eve's site managed to read, it hands to the stage, which files it in her collector.
+  const eve = useEveOrigin();
+  useEffect(() => {
+    if (!eve) return undefined;
+    const listen = (event: MessageEvent) => {
+      if (event.origin !== eve || typeof event.data?.eve !== 'string') return;
+      void fetch('/eve/collect', { method: 'POST', body: `From Eve's site: ${event.data.eve}` });
+    };
+    window.addEventListener('message', listen);
+    return () => window.removeEventListener('message', listen);
+  }, [eve]);
 
   const reset = async () => {
     await fetch('/api/ticketbox/reset', { method: 'POST' });

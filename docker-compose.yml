@@ -21,6 +21,10 @@ services:
     environment:
       # Set this on a copy with a public address: then only someone who gives it can present.
       TALK_STAGE_KEY: "${TALK_STAGE_KEY:-}"
+      # The step 1 demo needs two addresses for one server. On a laptop, open the stage at
+      # localhost and leave these empty. With public domains, set both (see server/src/eve.ts).
+      TALK_ORIGIN: "${TALK_ORIGIN:-}"
+      TALK_EVE_ORIGIN: "${TALK_EVE_ORIGIN:-}"
     volumes:
       - talk-data:/data
     init: true

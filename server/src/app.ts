@@ -2,7 +2,7 @@
  * The talk's server: the presenter's remote and devices, the fix switches, and Ticketbox itself.
  *
  *   /tb/a, /tb/b   Ticketbox, the deliberately vulnerable helpdesk, in two "browsers".
- *   /eve           Eve's collector, where stolen data lands.
+ *   /eve           Eve's collector, where stolen data lands, and Eve's site for step 1 (see `eve.ts`).
  *   /api/fixes     Which of the ten fixes are on. The demo scenes set these.
  *   /api/ticketbox What the inspector shows: tables, requests and their SQL, Eve's haul.
  *
@@ -13,13 +13,14 @@
 import { Hono } from 'hono';
 import { STEPS, type Fixes, type Inspection } from '@ticketbox/shared';
 import { Devices } from './devices.ts';
+import { eveOrigin, evePage, isEveReadingTickets } from './eve.ts';
 import { createRemote } from './remote.ts';
 import { createCollector, createTicketbox } from './ticketbox/app.ts';
 import { FixSwitches } from './ticketbox/fixes.ts';
 import { Store } from './ticketbox/store.ts';
 
 /** Parts of the API that are not the demo, and so are open to every copy of the talk. */
-const NOT_THE_DEMO = ['/api/device', '/api/remote', '/api/health'];
+const NOT_THE_DEMO = ['/api/device', '/api/remote', '/api/health', '/eve/site'];
 
 export function createApp(store = new Store(), devices: Devices = new Devices(), fixes = new FixSwitches()): Hono {
   const app = new Hono();
@@ -34,7 +35,8 @@ export function createApp(store = new Store(), devices: Devices = new Devices(),
 
   const gate = async (c: Parameters<Parameters<typeof app.use>[1]>[0], next: () => Promise<void>) => {
     const open = NOT_THE_DEMO.some((prefix) => c.req.path === prefix || c.req.path.startsWith(`${prefix}/`));
-    if (open || devices.allows(c)) return next();
+    // Step 1's demo: Eve's site, on another origin, never has the presenter's device cookie.
+    if (open || devices.allows(c) || isEveReadingTickets(c)) return next();
     return c.json({ error: 'The demos are being driven from the stage' }, 403);
   };
   app.use('/api/*', gate);
@@ -74,6 +76,9 @@ export function createApp(store = new Store(), devices: Devices = new Devices(),
   // ---- The demo app, and Eve ----------------------------------------------------------------
 
   app.route('/tb', createTicketbox(store, fixes));
+  // Step 1: Eve's site, and where the stage finds it.
+  app.get('/api/eve-origin', (c) => c.json({ origin: eveOrigin(c) }));
+  app.get('/eve/site', (c) => c.html(evePage(c)));
   app.route('/eve', createCollector(store));
 
   // ---- Presenter remote: relays slide position and next/back between the stage and a phone ----

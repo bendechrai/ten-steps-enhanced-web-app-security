@@ -225,3 +225,23 @@ test('devices: the demos open to everyone when the talk ends, and close when the
   assert.equal((await me.call('GET', '/api/ticketbox')).status, 200);
   abort.abort();
 });
+
+test('devices: once the stage is open, Eve\'s site can ask for tickets, but gets nothing without Alice\'s session', async () => {
+  const app = createApp(new Store());
+  const stage = browser(app);
+  await stage.load('stage');
+  const fromEve = { origin: 'http://127.0.0.1:5173' };
+  // Without the presenter's device cookie, which a cross-site request never carries.
+  assert.equal((await app.request('/tb/a/api/tickets', { headers: fromEve })).status, 401);
+  assert.equal((await app.request('/tb/a/login', { headers: fromEve })).status, 403);
+  assert.equal((await app.request('/tb/a/api/tickets', { headers: { origin: 'https://elsewhere.example' } })).status, 403);
+  assert.equal((await app.request('/tb/a/api/tickets', { method: 'POST', headers: fromEve })).status, 403);
+});
+
+test('eve: her site points at the stage it was opened beside', async () => {
+  const app = createApp(new Store());
+  const page = await (await app.request('http://127.0.0.1:5173/eve/site', { headers: { host: '127.0.0.1:5173' } })).text();
+  assert.ok(page.includes('"http://localhost:5173"'), page.slice(0, 300));
+  const origin = await (await app.request('http://localhost:5173/api/eve-origin', { headers: { host: 'localhost:5173' } })).json();
+  assert.deepEqual(origin, { origin: 'http://127.0.0.1:5173' });
+});

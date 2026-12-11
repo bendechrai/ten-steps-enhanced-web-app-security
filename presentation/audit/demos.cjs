@@ -40,6 +40,22 @@ function check(what, ok, detail = '') {
   await page.request.post(`${BASE}/api/ticketbox/reset`);
 
   // ---------------------------------------------------------------------------------------
+  console.log('\nDemo 1: a prize for Alice');
+  await goTo(page, 'demo-1', 0);
+  await settle();
+  await move('Sign in as Alice');
+  await move('Visit the prize page');
+  await settle(2000);
+  check('Eve\'s site reads Alice\'s billing ticket', (await pageText('b')).includes('8842'));
+  check('and it reaches Eve\'s collector', (await inspection()).loot.some((l) => l.data.includes('8842')));
+  await legible('Demo 1, attacked');
+  await snap('demo1-attacked');
+  await toggle();
+  await move('Visit the prize page');
+  await settle(2000);
+  check('with step 1 fixed, Eve\'s site reads nothing', (await pageText('b')).includes('not eligible'));
+  await page.request.post(`${BASE}/api/ticketbox/reset`);
+
   console.log('\nDemo 3: the search box');
   await goTo(page, 'demo-3', 0);
   await settle();

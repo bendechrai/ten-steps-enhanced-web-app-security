@@ -51,7 +51,7 @@ const TELLING: Record<number, Telling> = {
     ),
     check: 'Run the new policy report-only for a week before you enforce it',
     notes: [
-      'Step 1: headers and CORS. Remember the curl output from the start. Star does not even work once cookies are involved, so the code that "fixed" CORS echoes back whatever origin asked, with credentials. Any site your user visits can read their tickets.',
+      'Step 1: headers and CORS. Remember the curl output from the start. Star does not even work once cookies are involved, so the code that "fixed" CORS echoes back whatever origin asked, with credentials. Any site your user visits can read their tickets. Let me show you.',
       'The fix is configuration: an allow-list of origins, and the headers browsers already know how to enforce. HSTS, nosniff, a referrer policy, and a content security policy. Minutes of work.',
       'Where AI helps: have an agent read what the app really loads, scripts, fonts, images, and draft the policy. Then run it report-only first, because a policy that breaks checkout gets turned off and never turned back on. We will switch it to enforcing in step 4.',
     ],

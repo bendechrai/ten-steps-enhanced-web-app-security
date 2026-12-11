@@ -8,7 +8,9 @@ const server = process.env.TALK_SERVER ?? 'http://localhost:4000';
 // Inside a container the dev server has to listen on every interface (VITE_HOST=0.0.0.0), and
 // Vite refuses host names it has not been told about, such as a tunnel's (VITE_ALLOWED_HOSTS,
 // comma-separated, or "all").
-const host = process.env.VITE_HOST;
+// Without it, listen on 127.0.0.1: then both http://localhost:5173 (the stage) and
+// http://127.0.0.1:5173 (Eve's site in the step 1 demo) reach it.
+const host = process.env.VITE_HOST ?? '127.0.0.1';
 const allowed = process.env.VITE_ALLOWED_HOSTS;
 const allowedHosts: true | string[] | undefined =
   allowed === 'all' ? true : allowed?.split(',').map((name) => name.trim()).filter(Boolean);
