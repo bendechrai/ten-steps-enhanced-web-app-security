@@ -25,6 +25,11 @@ says what the slide or demo shows, what is true, and what was done about it.
   request from another site. Chrome still does by default; Safari, and Chrome with third-party
   cookies blocked, do not. That is true of the real attack as well, and it is part of why step 6
   sets `SameSite=Lax`. Present from Chrome with default settings.
+- **Hosted, the two origins are the same site:** `secure-webapps.talks.ben.sc` and
+  `free-prize.talks.ben.sc` share the registrable domain `ben.sc`, so the browser counts Eve's
+  request as same-site. Third-party cookie blocking does not apply, and `SameSite=Lax` would not
+  stop it either. CORS still does, because the origins differ, and CORS is what step 1 is about.
+  Do not claim on stage that step 6's `SameSite` fix would have stopped this exact demo.
 - In the talk, Eve's page sits in a frame inside the stage. In real life it would be its own tab.
   To the browser it is a cross-site request either way.
 - **The collector:** Eve's page hands what it read to the stage with `postMessage`, and the stage

@@ -68,6 +68,20 @@ domains pointing at the service, and add both to `VITE_ALLOWED_HOSTS` if Vite se
 The step 8 demo's model is a stand-in written in code, so it needs no API key and costs nothing. Both are in
 `presentation/src/scenes/index.tsx`, with the minutes planned for each act.
 
+## Hosting it
+
+The public copy runs on Railway, like the encryption talk: project `talk-secure-webapps`,
+service `web`, built from this branch with the Dockerfile's `talk` stage. It deploys on every push.
+
+| Setting | Value |
+| --- | --- |
+| Domains | `secure-webapps.talks.ben.sc` (the stage) and `free-prize.talks.ben.sc` (Eve's site), both on port 5173 |
+| `TALK_ORIGIN` / `TALK_EVE_ORIGIN` | those two addresses, with `https://` |
+| `TALK_STAGE_KEY` | the key the presenter types to take the stage (see Railway's variables) |
+| `RAILWAY_DOCKERFILE_TARGET` | `talk` |
+| `RAILWAY_RUN_UID` | `0`, so the app can write to the volume |
+| Volume | mounted at `/data`, which keeps the presenter's devices across deploys |
+
 ## How it is laid out
 
 | Folder | What is in it |
