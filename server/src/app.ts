@@ -12,9 +12,8 @@
  */
 import { Hono } from 'hono';
 import { STEPS, type Fixes, type Inspection } from '@ticketbox/shared';
-import { Devices } from './devices.ts';
 import { eveOrigin, evePage, isEveReadingTickets } from './eve.ts';
-import { createRemote } from './remote.ts';
+import { createRemote, Devices } from '@talk/engine/server';
 import { createCollector, createTicketbox } from './ticketbox/app.ts';
 import { FixSwitches } from './ticketbox/fixes.ts';
 import { Store } from './ticketbox/store.ts';

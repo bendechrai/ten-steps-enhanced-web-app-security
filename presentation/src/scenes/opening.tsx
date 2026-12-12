@@ -9,9 +9,9 @@
 import { ACTS, STEPS, type Act } from '@ticketbox/shared';
 import { Character, Lock } from '../art/index.tsx';
 import { Icon, SceneTitle } from '../art/html.tsx';
-import { Svg } from '../engine/Stage.tsx';
-import { pop, pulse, show } from '../engine/motion.ts';
-import type { Scene } from '../engine/types.ts';
+import { Svg } from '@talk/engine';
+import { pop, pulse, show } from '@talk/engine';
+import type { Scene } from '@talk/engine';
 import { color } from '../theme.ts';
 import './opening.css';
 

@@ -1,6 +1,6 @@
 import { signIn, ticketboxScene } from '../demo/Ticketbox.tsx';
-import type { OutlineSection } from '../engine/Outline.tsx';
-import type { Scene } from '../engine/types.ts';
+import type { OutlineSection } from '@talk/engine';
+import type { Scene } from '@talk/engine';
 import { closingScenes } from './closing.tsx';
 import { openingScenes } from './opening.tsx';
 import { actTitles, stepScenes } from './steps.tsx';

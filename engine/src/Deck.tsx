@@ -8,12 +8,13 @@
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AudienceCode } from '../remote/AudienceCode.tsx';
-import { showDemo, useDemoBroadcast } from '../remote/demoMirror.ts';
-import { listen, remoteUrl, type RemoteCommand, type RemotePosition } from '../remote/link.ts';
-import { useStageRemote } from '../remote/useStageRemote.ts';
+import { AudienceCode } from './remote/AudienceCode.tsx';
+import { showDemo, useDemoBroadcast } from './remote/demoMirror.ts';
+import { listen, remoteUrl, type RemoteCommand, type RemotePosition } from './remote/link.ts';
+import { useStageRemote } from './remote/useStageRemote.ts';
 import { Outline, type OutlineSection } from './Outline.tsx';
 import { Stage } from './Stage.tsx';
+import { cutLabel, useTalk } from './config.ts';
 import type { Position, Scene } from './types.ts';
 
 gsap.registerPlugin(MotionPathPlugin);
@@ -74,6 +75,7 @@ export function Deck({ scenes, sections, talk, onTalk, live = false, visitor, fo
   /** With `mirror`: jump to each place instead of playing the step that leads to it. */
   still?: boolean;
 }) {
+  const config = useTalk();
   const waiting = visitor === 'waiting';
   const copy = follow !== undefined || mirror !== undefined || visitor !== undefined;
   const fixed = mirror !== undefined;
@@ -351,7 +353,7 @@ export function Deck({ scenes, sections, talk, onTalk, live = false, visitor, fo
       {waiting && <p className="sync-prompt waiting">The talk has not started yet</p>}
       {follow !== undefined && !synced && (
         <button type="button" className="sync-prompt" onClick={() => { if (stageAt.current) moveTo(stageAt.current); }}>
-          Sync with Ben
+          Sync with {config.speaker}
         </button>
       )}
       {visitor === 'browsing' && !outline && (
@@ -365,7 +367,7 @@ export function Deck({ scenes, sections, talk, onTalk, live = false, visitor, fo
           onClose={() => setOutline(false)}
           live={(s) => s.id.startsWith('demo-')}
           sections={sections}
-          label={talk ? `${talk}-minute talk` : undefined}
+          label={talk ? cutLabel(config, talk) : undefined}
         />
       )}
       {blank && <div className="blank" />}
