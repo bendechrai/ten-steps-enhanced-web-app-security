@@ -4,9 +4,9 @@
  */
 import { STEPS, type Effort } from '@ticketbox/shared';
 import { SceneTitle } from '../art/html.tsx';
-import { show } from '../engine/motion.ts';
-import type { Scene } from '../engine/types.ts';
-import { QrCode } from '../remote/QrCode.tsx';
+import { show } from '@talk/engine';
+import type { Scene } from '@talk/engine';
+import { QrCode } from '@talk/engine';
 import './closing.css';
 
 /** Where the QR code on the last slide goes: the checklist and every source, in the repository. */
