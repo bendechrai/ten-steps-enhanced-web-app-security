@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.ts';
-import { Devices } from './devices.ts';
+import { Devices } from '@talk/engine/server';
 
 const port = Number(process.env.PORT ?? 4000);
 /** Where the presenter's devices and the stage key are kept. Ticketbox's own data lives in memory. */

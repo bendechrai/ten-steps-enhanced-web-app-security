@@ -20,7 +20,7 @@ type Message =
 const values = new Map<string, unknown>();
 const listeners = new Set<() => void>();
 const scrollers = new Map<string, (top: number) => void>();
-const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('ticketbox:demo-view');
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('whisper:demo-view');
 
 const changed = () => listeners.forEach((listener) => listener());
 const post = (message: Message) => channel?.postMessage(message);

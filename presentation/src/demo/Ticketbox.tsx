@@ -11,9 +11,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fixedThrough, STEPS, type Exchange, type FixId, type Inspection } from '@ticketbox/shared';
-import type { Scene } from '../engine/types.ts';
-import { Scope, useShared } from './shared.ts';
-import { usePolling } from './usePolling.ts';
+import type { Scene } from '@talk/engine';
+import { Scope, useShared } from '@talk/engine';
+import { usePolling } from '@talk/engine';
 import './demo.css';
 import './ticketbox.css';
 

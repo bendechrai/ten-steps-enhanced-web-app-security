@@ -2,7 +2,7 @@
  * Visit every step of every scene and report any text too small to read from the back of a room.
  *
  *   node audit/legibility.cjs            every scene
- *   node audit/legibility.cjs step       only scenes whose id starts with "step"
+ *   node audit/legibility.cjs e2e        only scenes whose id starts with "e2e"
  */
 const { openDeck, goTo, smallText } = require('./lib.cjs');
 

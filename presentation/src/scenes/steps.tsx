@@ -9,9 +9,9 @@
 import type { ReactNode } from 'react';
 import { ACTS, STEPS, type Act, type Step } from '@ticketbox/shared';
 import { CodeCard } from '../art/html.tsx';
-import { show } from '../engine/motion.ts';
-import type { Scene } from '../engine/types.ts';
-import { sectionTitle } from './sectionTitle.tsx';
+import { show } from '@talk/engine';
+import type { Scene } from '@talk/engine';
+import { sectionTitle } from '@talk/engine';
 import './steps.css';
 
 /** The ten steps along the bottom of the slide: ticked once done, outlined while current. */
