@@ -1,20 +1,12 @@
 /**
  * Colours and cast definitions. Every character owns one colour and one shape. The ids match the
- * Ticketbox seed users: Alice is a customer, Sam works the helpdesk, Eve is the attacker.
+ * Ticketbox seed users: Alice is a customer, Sam works the helpdesk, Eve is the attacker. The palette,
+ * type scale and cast come from the talk engine, so these people look the same in every talk.
  */
+import { CAST, palette, TYPE } from '@talk/engine';
 
 export const color = {
-  backdrop: '#05080F',
-  ground: '#0B1220',
-  panel: '#121B2E',
-  panelRaised: '#18233C',
-  line: '#1E2A44',
-  text: '#E8EEF9',
-  muted: '#93A1BA',
-  paper: '#F2F4F8',
-  ink: '#0B1220',
-  cipher: '#4ADE80',
-  cipherGround: '#0E2A1E',
+  ...palette,
   /** A fix that is on, a step that is done. */
   fixed: '#4ADE80',
   /** A fix that is off, a hole that is open. */
@@ -33,9 +25,9 @@ export interface CastMember {
 }
 
 export const cast: Record<Who, CastMember> = {
-  alice: { id: '1', name: 'Alice', color: '#FFB627', shape: 'triangle' },
-  sam: { id: '2', name: 'Sam', color: '#A78BFA', shape: 'square' },
-  eve: { id: '3', name: 'Eve', color: '#FF6B5E', shape: 'diamond' },
+  alice: { id: '1', ...CAST.alice },
+  sam: { id: '2', ...CAST.sam },
+  eve: { id: '3', ...CAST.eve },
 };
 
 export const castById: Record<string, CastMember & { who: Who }> = Object.fromEntries(
@@ -51,12 +43,4 @@ export const STAGE = { width: 1920, height: 1080 } as const;
  * at least `min`. `texture` is for ciphertext, which only has to look scrambled.
  * `npm run audit:legibility` checks every step of every scene against these.
  */
-export const type = {
-  heading: 104,
-  title: 76,
-  body: 48,
-  label: 44,
-  code: 40,
-  min: 40,
-  texture: 28,
-} as const;
+export const type = TYPE;
