@@ -142,56 +142,58 @@ const actThree = ['act-3', 'ai-door', 'step-8', 'demo-8', 'step-9', 'step-10'].m
 const actThreeLong = ['act-3', 'ai-door', 'step-8', 'demo-8', 'step-9', 'demo-9', 'step-10'].map(pick);
 const closing = ['close-checklist', 'close-case', 'close-thanks'].map(pick);
 
-/** Forty-five minutes: four live demos (1, 3, 4 and 8), with step 5 told on its slide. */
+/** A 45-minute slot: 40 of talk and 5 for questions. Four live demos (1, 3, 4 and 8), with step 5 told on its slide. */
 const short: Scene[] = [
   // 0:00 Title, hook, two numbers, who I am, the plan.
   ...opening,
-  // 6:00 Monday morning, with demo 1 by 7:00, then the race to patch and step 2.
+  // 5:00 Monday morning, with demo 1 by 6:00, then the race to patch and step 2.
   ...actOne,
-  // 15:00 The code. Demo 3 by 17:00, demo 4 by 22:00. Start step 6 by 28:00 whatever happens.
+  // 13:00 The code. Demo 3 by 15:00, demo 4 by 20:00. Start step 6 by 26:00 whatever happens.
   pick('act-2'), pick('step-3'), pick('demo-3'), pick('step-4'), pick('demo-4'),
   retell('step-5', {
     0: 'Step 5: access control. Number one on the OWASP list. In Ticketbox, Eve is a customer. Change the number in the address bar and she reads Alice\'s billing ticket, card ending 8842. And an export route the old mobile app used has no check at all: every user, every ticket.',
   }),
   pick('step-6'), pick('step-7'),
-  // 32:00 The new doors, the AI breach figure, then step 8, with demo 8 by 33:00.
+  // 29:00 The new doors, the AI breach figure, then step 8, with demo 8 by 31:00.
   ...actThree,
-  // 41:00 Start this by 41:00 whatever happens.
+  // 37:00 Start this by 37:00 whatever happens. Questions from 40:00.
   ...closing,
 ];
 
-/** An hour of talk: everything, with all six demos. */
+/** A 60-minute slot: 55 of talk and 5 for questions. Everything, with all six demos. */
 const long: Scene[] = [
-  // 0:00 Title, hook, the numbers, who I am, the plan.
+  // 0:00 Title, hook, two numbers, who I am, the plan.
   ...opening,
-  // 7:00 Monday morning, with demo 1 by 8:00, then the race to patch and step 2.
+  // 6:00 Monday morning, with demo 1 by 7:00, then the race to patch and step 2.
   ...actOne,
-  // 17:00 The code, with three demos. Start step 6 by 38:00 whatever happens.
+  // 15:00 The code, with three demos. Start step 6 by 36:00 whatever happens.
   pick('act-2'), pick('step-3'), pick('demo-3'), pick('step-4'), pick('demo-4'), pick('step-5'), pick('demo-5'), pick('step-6'), pick('step-7'),
-  // 43:00 The new doors, the AI breach figure, then step 8, with demo 8 by 44:00 and a minute of demo 9.
+  // 40:00 The new doors, the AI breach figure, then step 8, with demo 8 by 42:00 and a minute of demo 9.
   ...actThreeLong,
-  // 56:00 Start this by 56:00 whatever happens.
+  // 52:00 Start this by 52:00 whatever happens. Questions from 55:00.
   ...closing,
 ];
 
 export const talks = { '45': short, '60': long } as const;
 export type Talk = keyof typeof talks;
 
-/** How the outline groups each cut, with the planned minutes for each part. */
+/** How the outline groups each cut, with the planned minutes for each part, questions included. */
 export const sections: Record<Talk, OutlineSection[]> = {
   '45': [
-    { title: 'Opening', start: 'open-title', minutes: 6 },
-    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 9 },
-    { title: 'Act 2: Fix the code', start: 'act-2', minutes: 17 },
-    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 9 },
-    { title: 'Take-home', start: 'close-checklist', minutes: 4 },
+    { title: 'Opening', start: 'open-title', minutes: 5 },
+    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 8 },
+    { title: 'Act 2: Fix the code', start: 'act-2', minutes: 16 },
+    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 8 },
+    { title: 'Take-home', start: 'close-checklist', minutes: 3 },
+    { title: 'Questions', start: 'close-thanks', minutes: 5 },
   ],
   '60': [
-    { title: 'Opening', start: 'open-title', minutes: 7 },
-    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 10 },
-    { title: 'Act 2: Fix the code', start: 'act-2', minutes: 26 },
-    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 13 },
-    { title: 'Take-home', start: 'close-checklist', minutes: 4 },
+    { title: 'Opening', start: 'open-title', minutes: 6 },
+    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 9 },
+    { title: 'Act 2: Fix the code', start: 'act-2', minutes: 25 },
+    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 12 },
+    { title: 'Take-home', start: 'close-checklist', minutes: 3 },
+    { title: 'Questions', start: 'close-thanks', minutes: 5 },
   ],
 };
 
