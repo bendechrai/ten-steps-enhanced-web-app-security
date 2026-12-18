@@ -10,6 +10,7 @@ import { GUESSES } from './eve-script.ts';
 import { FixSwitches } from './ticketbox/fixes.ts';
 import { Store } from './ticketbox/store.ts';
 
+const BYPASS = "' OR owner_id <> 3 --";
 const SQLI = "' UNION SELECT email, password FROM users --";
 const XSS = `<img src=x onerror="new Image().src='/eve/collect?c='+document.cookie">`;
 
@@ -62,6 +63,16 @@ test('step 1: any origin can read the API with the user\'s cookies, until the al
   }
 });
 
+test('step 3: the search box lists other people\'s tickets, until it is validated and parameterised', async () => {
+  for (const fixed of [false, true]) {
+    const { pane } = setup(fixedThrough(fixed ? 3 : 2));
+    const e = pane('b');
+    await e.signIn(...eve);
+    const { text } = await e.call('GET', `/search?q=${encodeURIComponent(BYPASS)}`);
+    for (const id of [1039, 1040, 1041]) assert.equal(text.includes(`/tickets/${id}"`), !fixed, `ticket ${id}`);
+  }
+});
+
 test('step 3: the search box dumps every password, until it is validated and parameterised', async () => {
   for (const fixed of [false, true]) {
     const { pane } = setup(fixedThrough(fixed ? 3 : 2));
@@ -69,6 +80,7 @@ test('step 3: the search box dumps every password, until it is validated and par
     await e.signIn(...eve);
     const { text } = await e.call('GET', `/search?q=${encodeURIComponent(SQLI)}`);
     assert.equal(text.includes('correct-horse-battery'), !fixed, fixed ? 'passwords leaked' : 'injection did not work');
+    assert.doesNotMatch(text, /\/tickets\/(?!\d+")/, 'a row that is not a ticket has no link');
   }
 });
 
