@@ -48,7 +48,27 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   const press = async (pane, label) => { await frame(pane).getByRole('button', { name: label, exact: true }).click(); await settle(); };
   /** What is typed in a field of Ticketbox, not yet sent. */
   const typed = (pane, field) => frame(pane).locator(`main [name="${field}"]`).inputValue();
-  const toggle = async () => { await page.locator('.tb-switch').click(); await settle(); };
+  /** Open the code, check it shows the bug, fix it there, and close it. */
+  const toggle = async () => {
+    const step = (await page.locator('.tb-switch').innerText()).replace(/:.*/s, '');
+    const code = page.getByRole('dialog');
+    const shown = async (heading, highlighted) => await code.getByRole('heading', { name: heading }).count() === 1 && await code.locator(highlighted).count() > 0;
+    await page.locator('.tb-switch').click();
+    await settle(400);
+    check(`${step}: the button shows the bug in the code`, await shown('The bug', 'code.bug, code.gap') && await code.locator('code.fix').count() === 0);
+    await legible(`${step}, the bug`);
+    await snap(`${step.toLowerCase().replace(' ', '')}-code-bug`);
+    await code.getByRole('switch').click();
+    await settle();
+    check(`${step}: the switch shows the fix`, await shown('The fix', 'code.fix') && await code.locator('code.bug, code.gap').count() === 0);
+    const wide = await code.locator('pre').evaluate((pre) => pre.scrollWidth > pre.clientWidth || pre.scrollHeight > pre.clientHeight);
+    check(`${step}: the code fits`, !wide);
+    await legible(`${step}, the fix`);
+    await snap(`${step.toLowerCase().replace(' ', '')}-code-fix`);
+    await page.keyboard.press('Escape');
+    await settle(400);
+    check(`${step}: Escape closes the code, and the button says fixed`, await code.count() === 0 && /fixed/.test(await page.locator('.tb-switch').innerText()));
+  };
   const inspection = async () => (await page.request.get(`${BASE}/api/ticketbox`)).json();
   const snap = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
   const legible = async (where) => {
