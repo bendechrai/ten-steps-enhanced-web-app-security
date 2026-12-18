@@ -1,0 +1,22 @@
+/* Styles for the Stat component (scenes/stat.tsx), shared by the opening and the steps. */
+
+.stats {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 260px;
+  display: flex;
+  gap: 80px;
+}
+.stat { flex: 1; }
+.stat-figure {
+  display: block;
+  font-size: 200px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--cipher);
+}
+.stat-says { margin: 28px 0 0; font-size: 56px; line-height: 1.2; font-weight: 700; }
+.stat-says em { font-style: normal; color: var(--open); }
+.stat-source { margin: 28px 0 0; font-size: 40px; color: var(--muted); }

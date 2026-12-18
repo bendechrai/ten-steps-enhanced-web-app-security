@@ -83,3 +83,19 @@
 }
 .checklist li.done { background: var(--cipher); border-color: var(--cipher); color: var(--ink); }
 .checklist li.now { border-color: var(--text); color: var(--text); }
+
+/* ---- The race before step 2: two figures, one under the other ---- */
+.race {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.race .stat { flex: none; }
+.race-row { display: grid; grid-template-columns: 560px 1fr; column-gap: 56px; align-items: center; }
+.race-row .stat-figure { grid-row: span 2; font-size: 150px; }
+.race-row .stat-says, .race-row .stat-source { margin: 0; }
+.race-them .stat-figure { color: var(--open); }

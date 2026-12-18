@@ -1,16 +1,19 @@
 /**
- * The opening: title, the hook, the numbers to take to a manager, who Ben is, and the plan.
+ * The opening: title, the hook, two numbers to take to a manager (what a breach costs, and how
+ * they get in), who Ben is, and the plan.
  *
  * The hook is the abstract's own situation: you have inherited an app with no security headers,
  * unvalidated input and CORS set to *, and someone is about to ask whether it is safe. The
  * numbers that follow are the ones to answer them with. Every figure on screen names its source
- * at a size the back row can read; docs/sources.md has the links.
+ * at a size the back row can read; docs/sources.md has the links. The two later numbers each sit
+ * at the start of the step they belong to (scenes/steps.tsx).
  */
 import { ACTS, STEPS, type Act } from '@ticketbox/shared';
 import { Character, Lock } from '../art/index.tsx';
 import { Icon, SceneTitle } from '../art/html.tsx';
 import { Svg } from '@talk/engine';
 import { pop, pulse, show } from '@talk/engine';
+import { Stat } from './stat.tsx';
 import type { Scene } from '@talk/engine';
 import { color } from '../theme.ts';
 import './opening.css';
@@ -99,19 +102,8 @@ const hook: Scene = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// The numbers, for when someone asks "what happens if we're not?"
+// The numbers, for when someone asks "what happens if we're not?" and "how do they get in?"
 // ---------------------------------------------------------------------------------------------
-
-/** One figure, what it means, and where it comes from. */
-function Stat({ id, figure, says, source, hidden = false }: { id: string; figure: string; says: string; source: string; hidden?: boolean }) {
-  return (
-    <section className="stat" id={id} style={hidden ? { opacity: 0 } : undefined}>
-      <b className="stat-figure">{figure}</b>
-      <p className="stat-says">{says}</p>
-      <p className="stat-source">{source}</p>
-    </section>
-  );
-}
 
 function CostView() {
   return (
@@ -163,68 +155,6 @@ const door: Scene = {
     'Second: how do they get in? For nineteen years of Verizon\'s report the answer was stolen credentials. This year, for the first time, the top way in is exploiting a vulnerability: about a third of breaches. That is a bug in code someone like us shipped, or a library we depend on.',
   View: DoorView,
   steps: [],
-};
-
-function RaceView() {
-  return (
-    <>
-      <SceneTitle>Who gets there first?</SceneTitle>
-      <div className="race">
-        <section className="race-row race-them" id="race-them">
-          <b className="stat-figure">&minus;7 days</b>
-          <p className="stat-says">On average, attackers exploit a bug a week <em>before</em> a fix is out</p>
-          <p className="stat-source">Mandiant, M-Trends 2026</p>
-        </section>
-        <section className="race-row race-us" id="race-us" style={{ opacity: 0 }}>
-          <b className="stat-figure">43 days</b>
-          <p className="stat-says">is how long it takes to fix one we know is being exploited, and only 26% are ever fully fixed</p>
-          <p className="stat-source">Verizon, Data Breach Investigations Report 2026</p>
-        </section>
-      </div>
-    </>
-  );
-}
-
-const race: Scene = {
-  id: 'open-race',
-  title: 'Who gets there first?',
-  notes:
-    'Third: how much time do we have? Mandiant measures the time from a fix being published to the first attack. It has gone negative: on average, attackers are exploiting bugs a week before the vendor has a patch.',
-  View: RaceView,
-  steps: [
-    {
-      notes:
-        'And us? For the bugs we know are being exploited right now, the median time to fix is 43 days, and only about a quarter get fully fixed. That gap is why the first two steps in this talk take a Monday morning and not a quarter.',
-      build: (tl) => { show(tl, '#race-us'); },
-    },
-  ],
-};
-
-function AiView() {
-  return (
-    <>
-      <SceneTitle>AI cuts <em>both ways</em></SceneTitle>
-      <div className="stats">
-        <Stat id="ai-breach" figure="20%+" says="of organisations had a breach of their own AI models or apps" source="IBM, Cost of a Data Breach Report 2026" />
-        <Stat id="ai-saves" figure="~$2M" says="less per breach where security teams use AI and automation" source="IBM, Cost of a Data Breach Report 2026" hidden />
-      </div>
-    </>
-  );
-}
-
-const ai: Scene = {
-  id: 'open-ai',
-  title: 'AI cuts both ways',
-  notes:
-    'Fourth, and this is where most of us are right now: we are adding AI features. More than one organisation in five has already had a breach of an AI model or an AI app of their own. That is a new door, and step 8 is about it.',
-  View: AiView,
-  steps: [
-    {
-      notes:
-        'But the same report: organisations that use AI and automation in their security work save almost two million dollars per breach. So the question is not whether to use AI. It is what needs checking when you do, and step 8 is where we dig into that.',
-      build: (tl) => { pop(tl, '#ai-saves'); },
-    },
-  ],
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -336,4 +266,4 @@ const plan: Scene = {
   ],
 };
 
-export const openingScenes = { title, hook, cost, door, race, ai, bio, plan };
+export const openingScenes = { title, hook, cost, door, bio, plan };
