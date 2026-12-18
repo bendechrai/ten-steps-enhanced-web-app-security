@@ -41,14 +41,15 @@ export const CODE: Record<number, CodeChange> = {
   3: {
     lines: [
       bug('const q = request.query.q;'),
-      fix('const { q } = Search.parse(request.query); // up to 60 characters'),
+      fix('const Search = z.object({ q: z.string().max(60) });'),
+      fix('const { q } = Search.parse(request.query);'),
       both(''),
       both('db.query(`SELECT id, subject FROM tickets'),
       bug("  WHERE owner_id = ${me.id} AND subject LIKE '%${q}%'`);"),
       fix('  WHERE owner_id = ? AND subject LIKE ?`, me.id, `%${q}%`);'),
     ],
     bug: 'What you type becomes part of the query.',
-    fix: 'What you type is checked, then sent separately. It is only ever data.',
+    fix: 'The ? keeps what you type out of the query. The length check is a second layer.',
   },
   4: {
     lines: [
