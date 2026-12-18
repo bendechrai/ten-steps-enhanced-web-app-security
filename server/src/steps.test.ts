@@ -105,13 +105,17 @@ test('step 5: staff can still read every ticket after the fix', async () => {
   assert.equal((await s.call('GET', '/tickets/1041')).response.status, 200);
 });
 
-test('step 6: signing in keeps a session id someone else chose, until it is replaced', async () => {
+test('step 6: a copied session still works after sign-out, until the server ends it', async () => {
   for (const fixed of [false, true]) {
     const { pane } = setup(fixedThrough(fixed ? 6 : 5));
-    const a = pane('a');
-    const planted = 'tb_session=planted-by-eve';
-    await a.call('POST', '/login', { email: alice[0], password: alice[1] }, { cookie: planted });
-    assert.equal(a.setCookie.startsWith(`${planted};`), !fixed);
+    const s = pane('a');
+    await s.signIn(...sam);
+    const copied = s.setCookie.split(';')[0];
+    assert.equal(/SameSite=Lax/i.test(s.setCookie), fixed);
+    await s.call('POST', '/logout');
+    assert.equal((await s.call('GET', '/')).response.status, 302, 'the browser that signed out is signed out');
+    const { response } = await pane('a').call('GET', '/tickets/1041', undefined, { cookie: copied });
+    assert.equal(response.status, fixed ? 302 : 200);
   }
 });
 

@@ -130,19 +130,20 @@ const TELLING: Record<number, Telling> = {
     ],
   },
   6: {
-    hole: 'Signing in keeps a session id someone else chose',
+    hole: 'Signing out clears the cookie, but a stolen copy of the session still works',
     fix: (
       <>
-        <span className="hl">const sid = randomBytes(32)</span>;  <span className="dim">// new at sign-in</span>{'\n'}
-        Set-Cookie: …; HttpOnly; Secure; <span className="hl">SameSite=Lax</span>{'\n'}
-        <span className="dim">// then: passkeys, and limits on sign-in</span>
+        <span className="hl">sessions.delete(sid)</span>  <span className="dim">// at sign-out</span>{'\n'}
+        <span className="dim">// and all of them, on a new password</span>{'\n'}
+        Set-Cookie: …; <span className="hl">SameSite=Lax</span>{'\n'}
+        <span className="dim">// then: passkeys</span>
       </>
     ),
-    check: 'Have the tests sign in as each role, and try each other role’s pages',
+    check: 'In a test: copy the cookie, sign out, use the copy, and expect to be refused',
     notes: [
-      'Step 6: sign-in and sessions. Ticketbox reuses whatever session id the browser already had when you sign in. If Eve can plant one, she shares your session the moment you log in.',
-      'Issue a new session id at sign-in. SameSite Lax on the cookie. And when you have the time: passkeys, which take phishing off the table for sign-in.',
-      'Most of this is configuration in whatever auth library you use. Then make the tests sign in as every role and poke at every other role’s pages.',
+      'Step 6: sign-in and sessions. Remember the cookie Eve took from Sam in step 4. Sam signs out at the end of the day. Ticketbox clears the cookie in Sam\'s browser and forgets to end the session on the server, so Eve\'s copy still works tomorrow. Ask the same about a password change in your own app.',
+      'End the session on the server at sign-out. When someone changes their password, end every session they have, because that is what people do when they think someone is in their account. SameSite Lax on the cookie. And when you have the time: passkeys, which take phishing off the table for sign-in.',
+      'Your auth library may do some of this already, so check rather than assume. The test is short: sign in, keep a copy of the cookie, sign out, and use the copy. If you get a page back, you have this hole. Do the same with a password change.',
     ],
   },
   7: {

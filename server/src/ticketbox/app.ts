@@ -87,9 +87,7 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
   }
 
   function startSession(c: Context, userId: number): void {
-    const existing = getCookie(c, COOKIE);
-    // Step 6: a new session id at sign-in. Without it, whoever chose the old id is now signed in too.
-    const sid = !fixes.on('sessions') && existing ? existing : randomBytes(24).toString('base64url');
+    const sid = randomBytes(32).toString('base64url');
     sessions.set(sid, userId);
     setCookie(c, COOKIE, sid, {
       path: base(c),
@@ -125,7 +123,8 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
 
   app.post('/:pane/logout', (c) => {
     const sid = getCookie(c, COOKIE);
-    if (sid) sessions.delete(sid);
+    // Step 6: end the session here too. Clearing the cookie only tidies this one browser: a copy still works.
+    if (sid && fixes.on('sessions')) sessions.delete(sid);
     setCookie(c, COOKIE, '', { path: base(c), maxAge: 0 });
     return c.redirect(`${base(c)}/login`);
   });
