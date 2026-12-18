@@ -187,7 +187,6 @@ function BioView() {
         <img src={`${import.meta.env.BASE_URL}images/speaker.jpg`} alt="Ben Dechrai" />
         <figcaption>
           <strong>Ben Dechrai</strong>
-          <span className="opening-bio-work">I work at Anthropic</span>
           <span>@bendechrai</span>
         </figcaption>
       </figure>
@@ -199,7 +198,7 @@ const bio: Scene = {
   id: 'open-bio',
   title: 'A bit about me',
   notes:
-    'So that is why it matters. Who am I to tell you? Hi, I am Ben, and I work at Anthropic. Coding since I was 12, breaking software since I was 15, and I have cared about security and privacy for most of that. I have run tech events, so thank the crew. And I set my hair on fire at a tech festival when I was 40, so do not trust everything I say: check it. I am bendechrai everywhere.',
+    'So that is why it matters. Who am I to tell you? Hi, I am Ben. Coding since I was 12, breaking software since I was 15, and I have cared about security and privacy for most of that. I have run tech events, so thank the crew. And I set my hair on fire at a tech festival when I was 40, so do not trust everything I say: check it. I am bendechrai everywhere.',
   View: BioView,
   // The introduction is one breath, not six clicks.
   steps: [],
