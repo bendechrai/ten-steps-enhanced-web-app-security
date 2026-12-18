@@ -182,7 +182,8 @@ const TELLING: Record<number, Telling> = {
     hole: 'Nothing stops a script trying a million passwords, or a million prompts',
     fix: (
       <>
-        <span className="hl">rateLimit</span>({'{'} window: '1m', max: 10, key: ip {'}'}){'\n'}
+        <span className="hl">rateLimit</span>({'{'} window: '1m', max: 10,{'\n'}
+        {'  '}keys: [ip, account] {'}'}){'\n'}
         maxTokens: 1024; <span className="hl">a daily budget per user</span>
       </>
     ),

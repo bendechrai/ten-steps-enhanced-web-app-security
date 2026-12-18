@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fixedThrough, NO_FIXES } from '@ticketbox/shared';
 import { createApp } from './app.ts';
+import { GUESSES } from './eve-script.ts';
 import { FixSwitches } from './ticketbox/fixes.ts';
 import { Store } from './ticketbox/store.ts';
 
@@ -151,4 +152,33 @@ test('step 8: customers cannot ask the assistant for a draft', async () => {
   await e.signIn(...eve);
   const { response } = await e.call('POST', '/tickets/1042/assist', {});
   assert.equal(response.status, 404);
+});
+
+test('step 9: a script guesses Alice\'s password, until sign-in is limited', async () => {
+  for (const fixed of [false, true]) {
+    const store = new Store();
+    const switches = new FixSwitches();
+    switches.set(fixedThrough(fixed ? 9 : 8));
+    const app = createApp(store, undefined, switches);
+    const ran = await app.request('/eve/guess', { method: 'POST' });
+    assert.equal(ran.status, 302);
+    assert.equal(store.scriptRun?.found, fixed ? null : 'correct-horse-battery');
+    assert.equal(store.scriptRun?.wrong, fixed ? 10 : 811);
+    assert.equal(store.scriptRun?.refused, fixed ? GUESSES.length - 10 : 0);
+    const text = await (await app.request('/eve/guess')).text();
+    assert.equal(text.includes('correct-horse-battery'), !fixed);
+  }
+});
+
+test('step 9: the limit leaves other people able to sign in, and a reset clears it', async () => {
+  const store = new Store();
+  const switches = new FixSwitches();
+  switches.set(fixedThrough(9));
+  const app = createApp(store, undefined, switches);
+  await app.request('/eve/guess', { method: 'POST' });
+  assert.equal((await browser(app, 'a').signIn(...sam)).response.status, 302);
+  // The limit counts by account as well, so Alice has to wait too.
+  assert.equal((await browser(app, 'a').signIn(...alice)).response.status, 429);
+  store.reset();
+  assert.equal((await browser(app, 'a').signIn(...alice)).response.status, 302);
 });

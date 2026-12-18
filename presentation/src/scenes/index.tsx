@@ -95,6 +95,17 @@ const demoAssistant = ticketboxScene(
   'Ticketbox now has an assistant that drafts replies for the helpdesk. The model here is a stand-in, so it does the same thing every time: it follows text it reads. A real model may or may not on a given day, and your code has to be safe either way. Eve adds a comment to her ticket: one line for Sam, one line for the assistant. Sam opens the ticket and presses "Draft a reply". The draft looks friendly. Behind the scenes: a refund of $500 Sam never approved, and every customer\'s email in Eve\'s collector, sent by an image in the draft. Flip the switch to "fixed" and press "Draft a reply" again. Same comment, same model, and it still tries: both tool calls are struck through as refused, and the image shows as text. The prompt changed too, but that is not what stopped it. The code around the model did.',
 );
 
+const demoRateLimit = ticketboxScene(
+  'demo-9',
+  'Demo: a thousand guesses',
+  {
+    step: 9,
+    who: { a: 'Alice', b: 'Eve' },
+    moves: [{ label: 'Run the script', pane: 'b', path: '/eve/guess', form: {} }],
+  },
+  'One minute, no more. Eve has Alice\'s email address and a list of a thousand common passwords, and a script that tries them on the sign-in page. Run it. It is done before I finish this sentence, and it found the password. Open behind the scenes: ordinary sign-in requests, one after another, and nothing objected. Flip the switch to "fixed" and run it again. Ten guesses are heard, and everything after that is a 429: too many requests. At ten a minute this list takes more than an hour and a half, and a real one is millions long. The limit counts by account as well as by address, because a real attacker has more than one address.',
+);
+
 // ---------------------------------------------------------------------------------------------
 // Every scene, in talk order. The cuts below pick from it.
 // ---------------------------------------------------------------------------------------------
@@ -103,7 +114,7 @@ const everything: Scene[] = [
   ...Object.values(openingScenes),
   actTitles[1], stepScenes[1], demoCors, raceScene, stepScenes[2],
   actTitles[2], stepScenes[3], demoInjection, stepScenes[4], demoXss, stepScenes[5], demoAccess, stepScenes[6], stepScenes[7],
-  actTitles[3], aiDoorScene, stepScenes[8], demoAssistant, stepScenes[9], stepScenes[10],
+  actTitles[3], aiDoorScene, stepScenes[8], demoAssistant, stepScenes[9], demoRateLimit, stepScenes[10],
   ...Object.values(closingScenes),
 ];
 
@@ -128,6 +139,7 @@ function retell(id: string, notes: Record<number, string>): Scene {
 const opening = ['open-title', 'open-hook', 'open-cost', 'open-door', 'open-bio', 'open-plan'].map(pick);
 const actOne = ['act-1', 'step-1', 'demo-1', 'race-to-patch', 'step-2'].map(pick);
 const actThree = ['act-3', 'ai-door', 'step-8', 'demo-8', 'step-9', 'step-10'].map(pick);
+const actThreeLong = ['act-3', 'ai-door', 'step-8', 'demo-8', 'step-9', 'demo-9', 'step-10'].map(pick);
 const closing = ['close-checklist', 'close-case', 'close-thanks'].map(pick);
 
 /** Forty-five minutes: four live demos (1, 3, 4 and 8), with step 5 told on its slide. */
@@ -148,7 +160,7 @@ const short: Scene[] = [
   ...closing,
 ];
 
-/** Fifty-nine minutes of talk: everything, with all five demos. */
+/** An hour of talk: everything, with all six demos. */
 const long: Scene[] = [
   // 0:00 Title, hook, the numbers, who I am, the plan.
   ...opening,
@@ -156,9 +168,9 @@ const long: Scene[] = [
   ...actOne,
   // 17:00 The code, with three demos. Start step 6 by 38:00 whatever happens.
   pick('act-2'), pick('step-3'), pick('demo-3'), pick('step-4'), pick('demo-4'), pick('step-5'), pick('demo-5'), pick('step-6'), pick('step-7'),
-  // 43:00 The new doors, the AI breach figure, then step 8, with demo 8 by 44:00.
-  ...actThree,
-  // 55:00 Start this by 55:00 whatever happens.
+  // 43:00 The new doors, the AI breach figure, then step 8, with demo 8 by 44:00 and a minute of demo 9.
+  ...actThreeLong,
+  // 56:00 Start this by 56:00 whatever happens.
   ...closing,
 ];
 
@@ -178,7 +190,7 @@ export const sections: Record<Talk, OutlineSection[]> = {
     { title: 'Opening', start: 'open-title', minutes: 7 },
     { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 10 },
     { title: 'Act 2: Fix the code', start: 'act-2', minutes: 26 },
-    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 12 },
+    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 13 },
     { title: 'Take-home', start: 'close-checklist', minutes: 4 },
   ],
 };

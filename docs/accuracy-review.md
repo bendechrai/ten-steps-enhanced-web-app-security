@@ -81,6 +81,20 @@ says what the slide or demo shows, what is true, and what was done about it.
   refund, no other customer's data and no live HTML in the draft. With a real model, the same
   cases would run against it on every prompt or model change.
 
+## Step 9: a thousand guesses
+
+- Eve's script runs inside the talk's server, so the guesses do not cross a network and the time on
+  screen is faster than a real attack from one machine. Each is still a complete sign-in request
+  through the same route, SQL and limit as one typed into the page.
+- The list is made up, with Alice's password planted near the end. Real lists are far longer.
+- The passwords are compared as plain text here. A slow password hash would also slow the script
+  down, and a real app needs one as well as the limit.
+- **Which address to count:** the script names its own address in `X-Forwarded-For`, so the limit
+  has one to count. A real app must take the address from its own proxy: a caller who can choose
+  that header can dodge a limit that trusts it.
+- **Counting by account has a cost:** while Eve is guessing, Alice cannot sign in either. Real
+  services soften that with a short window, a delay, or a second check in place of a refusal.
+
 ## The demos and the notes window
 
 - The notes window shows the same demo, and both windows load the browser frames. A request can
