@@ -47,6 +47,9 @@ const COMMENTS: [number, number, number, string][] = [
   [1, 1041, 2, 'Sorry about that, Alice. I have asked billing to refund the second charge.'],
 ];
 
+/** How the last run of Eve's sign-in script went (step 9). */
+export interface ScriptRun { sent: number; wrong: number; refused: number; found: string | null; ms: number }
+
 export class Store {
   private db = new DatabaseSync(':memory:');
   private log: string[] | null = null;
@@ -54,6 +57,9 @@ export class Store {
   readonly loot: Loot[] = [];
   /** The helpdesk assistant's latest draft for each ticket (step 8). */
   readonly drafts = new Map<number, AssistantResult>();
+  /** When each address and account last tried to sign in, for the limit in step 9. */
+  readonly attempts = new Map<string, number[]>();
+  scriptRun: ScriptRun | null = null;
   private nextExchange = 1;
   private nextLoot = 1;
 
@@ -76,6 +82,8 @@ export class Store {
     this.exchanges.length = 0;
     this.loot.length = 0;
     this.drafts?.clear();
+    this.attempts.clear();
+    this.scriptRun = null;
   }
 
   /** Run one statement. With `params` the values are bound; without, `sql` is run as written. */

@@ -87,8 +87,8 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
     if (here && here !== path) setPath(here);
   }, [pane, path, setPath]);
 
-  /** A Ticketbox path, or a whole address on another origin. */
-  const src = (to: string) => (/^https?:\/\//.test(to) ? to : `/tb/${pane}${to}`);
+  /** A Ticketbox path, one of Eve's own pages (step 9), or a whole address on another origin. */
+  const src = (to: string) => (/^(https?:\/\/|\/eve\/)/.test(to) ? to : `/tb/${pane}${to}`);
 
   const go = (to: string) => {
     setPath(to);
@@ -101,7 +101,7 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
     // A real form, aimed at this browser's frame, so the browser handles cookies and redirects.
     const form = document.createElement('form');
     form.method = 'post';
-    form.action = `/tb/${pane}${move.path}`;
+    form.action = src(move.path);
     form.target = name;
     for (const [key, value] of Object.entries(move.form)) {
       const input = document.createElement('input');
@@ -135,7 +135,7 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
 
 /** The last few requests, newest first, with their SQL and the headers that matter. */
 function Requests({ exchanges }: { exchanges: Exchange[] }) {
-  const shown = exchanges.filter((exchange) => !exchange.path.endsWith('/assets/app.css')).slice(-6).reverse();
+  const shown = exchanges.filter((exchange) => !exchange.path.endsWith('/assets/app.css')).slice(0, 6);
   if (shown.length === 0) return <p className="muted">No requests yet.</p>;
   return (
     <ol className="tb-requests">
@@ -163,8 +163,8 @@ function Inspector({ step }: { step: number }) {
       <h2>Eve&rsquo;s collector</h2>
       {data.loot.length === 0
         ? <p className="muted">Nothing yet.</p>
-        : <ol className="tb-loot">{data.loot.slice(-3).reverse().map((loot) => <li key={loot.id}><code>{loot.data}</code></li>)}</ol>}
-      {step >= 8 && (
+        : <ol className="tb-loot">{data.loot.slice(0, 3).map((loot) => <li key={loot.id}><code>{loot.data}</code></li>)}</ol>}
+      {step === 8 && (
         <>
           <h2>Refunds issued</h2>
           {data.refunds.length === 0

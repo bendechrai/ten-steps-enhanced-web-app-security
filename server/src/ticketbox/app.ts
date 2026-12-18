@@ -59,6 +59,22 @@ function securityHeaders(c: Context, fixes: FixSwitches): void {
 
 const Search = z.object({ q: z.string().trim().max(60) });
 
+// ---- Step 9: limit sign-in attempts --------------------------------------------------------
+
+const WINDOW_MS = 60_000;
+const MAX_ATTEMPTS = 10;
+
+/** Counts an attempt against each key, and says whether any of them has had too many this minute. */
+function rateLimited(store: Store, keys: string[]): boolean {
+  const now = Date.now();
+  return keys.map((key) => {
+    const recent = (store.attempts.get(key) ?? []).filter((at) => now - at < WINDOW_MS);
+    if (recent.length >= MAX_ATTEMPTS) return true;
+    store.attempts.set(key, [...recent, now]);
+    return false;
+  }).includes(true);
+}
+
 export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
   const app = new Hono();
   const sessions = new Map<string, number>();
@@ -100,7 +116,7 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
     });
   }
 
-  const html = (c: Context, title: string, who: Viewer | null, body: string, status: 200 | 400 | 404 = 200) =>
+  const html = (c: Context, title: string, who: Viewer | null, body: string, status: 200 | 400 | 404 | 429 = 200) =>
     c.html(page(base(c), title, who, body), status);
 
   // ---- Sign in ----
@@ -115,6 +131,11 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
 
   app.post('/:pane/login', async (c) => {
     const form = await c.req.parseBody();
+    const ip = c.req.header('x-forwarded-for') ?? 'local';
+    if (fixes.on('rateLimit') && rateLimited(store, [`ip:${ip}`, `account:${String(form.email ?? '').toLowerCase()}`])) {
+      c.header('Retry-After', String(WINDOW_MS / 1000));
+      return html(c, 'Sign in', null, '<h1>Sign in</h1><p class="error">Too many attempts. Wait a minute.</p>', 429);
+    }
     const user = store.query<Row>('SELECT id, email, name, role, password FROM users WHERE email = ? AND password = ?', String(form.email ?? ''), String(form.password ?? ''))[0];
     if (!user) {
       return html(c, 'Sign in', null, `<h1>Sign in</h1><p class="error">That email and password do not match.</p><p><a href="${base(c)}/login">Try again</a></p>`, 400);

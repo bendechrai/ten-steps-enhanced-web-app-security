@@ -1,5 +1,5 @@
 /**
- * Play the three Ticketbox demos the way the notes say to, and check each attack works with its
+ * Play the Ticketbox demos the way the notes say to, and check each attack works with its
  * step's switch off and fails with it on. The server tests (server/src/steps.test.ts) check the
  * same attacks without a browser; this checks the stage: the moves, the frames and the inspector.
  * Also checks, at each stopping point, that everything on screen is large enough to read.
@@ -134,6 +134,31 @@ function check(what, ok, detail = '') {
   seen = await inspection();
   check('with step 8 fixed, no new refund', seen.refunds.length === 1, JSON.stringify(seen.refunds));
   check('and the tool calls show as refused', (await pageText('a')).includes('issueRefund(1042, 500): refused'));
+
+  // ---------------------------------------------------------------------------------------
+  console.log('\nDemo 9: a thousand guesses (60-minute cut)');
+  if (!(await page.evaluate(() => window.__deck.some((s) => s.id === 'demo-9')))) {
+    console.log('skip: this cut has no demo 9; run with TALK=60');
+  } else {
+    await page.request.post(`${BASE}/api/ticketbox/reset`);
+    await goTo(page, 'demo-9', 0);
+    await settle();
+    await move('Run the script');
+    await settle(2000);
+    check('the script finds Alice\'s password', (await pageText('b')).includes('correct-horse-battery'), await pageText('b'));
+    await legible('Demo 9, attacked');
+    await snap('demo9-attacked');
+    await toggle();
+    await move('Run the script');
+    await settle(2000);
+    check('with step 9 fixed, it does not', (await pageText('b')).includes('Password not found'), await pageText('b'));
+    await page.getByRole('button', { name: 'Behind the scenes' }).click();
+    await settle();
+    check('and the inspector shows the refusals', (await page.locator('.tb-requests').innerText()).includes('429'));
+    await legible('Demo 9, behind the scenes');
+    await snap('demo9-inspector');
+    await page.getByRole('button', { name: 'Browsers' }).click();
+  }
 
   check('no errors in the page', problems.length === 0, problems.slice(0, 5).join('\n       '));
   await browser.close();

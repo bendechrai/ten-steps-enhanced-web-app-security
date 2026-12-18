@@ -2,7 +2,8 @@
  * The talk's server: the presenter's remote and devices, the fix switches, and Ticketbox itself.
  *
  *   /tb/a, /tb/b   Ticketbox, the deliberately vulnerable helpdesk, in two "browsers".
- *   /eve           Eve's collector, where stolen data lands, and Eve's site for step 1 (see `eve.ts`).
+ *   /eve           Eve's collector, where stolen data lands, Eve's site for step 1 (see `eve.ts`), and
+ *                  Eve's sign-in script for step 9 (see `eve-script.ts`).
  *   /api/fixes     Which of the ten fixes are on. The demo scenes set these.
  *   /api/ticketbox What the inspector shows: tables, requests and their SQL, Eve's haul.
  *
@@ -12,6 +13,7 @@
  */
 import { Hono } from 'hono';
 import { STEPS, type Fixes, type Inspection } from '@ticketbox/shared';
+import { createEveScript } from './eve-script.ts';
 import { eveOrigin, evePage, isEveReadingTickets } from './eve.ts';
 import { createRemote, Devices } from '@talk/engine/server';
 import { createCollector, createTicketbox } from './ticketbox/app.ts';
@@ -79,6 +81,8 @@ export function createApp(store = new Store(), devices: Devices = new Devices(),
   app.get('/api/eve-origin', (c) => c.json({ origin: eveOrigin(c) }));
   app.get('/eve/site', (c) => c.html(evePage(c)));
   app.route('/eve', createCollector(store));
+  // Step 9: Eve's script, which signs in to Ticketbox a thousand times.
+  app.route('/eve', createEveScript(store, (path, init) => app.request(path, init)));
 
   // ---- Presenter remote: relays slide position and next/back between the stage and a phone ----
 
