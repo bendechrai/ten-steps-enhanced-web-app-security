@@ -20,8 +20,24 @@ function check(what, ok, detail = '') {
   if (!ok) failures++;
 }
 
+/** Requests that are meant to fail: each is an attack, or a fix stopping one. */
+const EXPECTED = [
+  /^blocked GET \/tb\/a\/api\/tickets$/, // step 1, fixed: the browser keeps the answer from Eve's site
+  /^404 GET \/tb\/[ab]\/tickets\/x$/, // step 4: the attack's <img src=x>, which has to fail to run its onerror
+  /^404 GET \/tb\/b\/tickets\/1041$/, // step 5, fixed: Alice's ticket is not found for Eve
+];
+/** The console's versions of the same failures. They do not say which request, so `failed` is used instead. */
+const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetch at .* blocked by CORS policy)/;
+
 (async () => {
   const { browser, page, problems } = await openDeck();
+  const failed = [];
+  const note = (why, request) => failed.push(`${why} ${request.method()} ${new URL(request.url()).pathname}`);
+  page.on('response', (response) => { if (response.status() >= 400) note(response.status(), response.request()); });
+  page.on('requestfailed', (request) => {
+    // Leaving a page cancels what it was still loading; that is not an error.
+    if (request.failure()?.errorText !== 'net::ERR_ABORTED') note('blocked', request);
+  });
   if (shots) fs.mkdirSync(shots, { recursive: true });
 
   const settle = (ms = 1200) => page.waitForTimeout(ms);
@@ -160,7 +176,11 @@ function check(what, ok, detail = '') {
     await page.getByRole('button', { name: 'Browsers' }).click();
   }
 
-  check('no errors in the page', problems.length === 0, problems.slice(0, 5).join('\n       '));
+  const unexpected = [
+    ...problems.filter((problem) => !ALSO_IN_CONSOLE.test(problem)),
+    ...failed.filter((request) => !EXPECTED.some((expected) => expected.test(request))),
+  ];
+  check('no errors in the page, other than the ones the attacks cause', unexpected.length === 0, unexpected.slice(0, 5).join('\n       '));
   await browser.close();
   console.log(failures ? `\n${failures} check(s) failed.` : '\nEvery demo does what the notes say.');
   process.exit(failures ? 1 : 0);
