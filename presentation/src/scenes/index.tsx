@@ -21,7 +21,7 @@ const demoCors = ticketboxScene(
       { label: 'Visit the prize page', pane: 'b', path: '/eve/site', site: 'eve' },
     ],
   },
-  'Alice signs in to Ticketbox, as she does every day. Later, in another tab, she opens a link to a prize page. It is Eve\'s site, on a different address. The page asks Ticketbox for "your tickets", and Alice\'s browser sends her cookie with the request. Ticketbox answers, and because it echoes back any origin with credentials allowed, Eve\'s page can read the answer: Alice\'s billing ticket, card ending 8842, her phone number. Behind the scenes: the request from Eve\'s origin, and the same tickets in Eve\'s collector. Flip the switch to "fixed" and visit the prize page again: Alice\'s browser still sends the request, but Ticketbox no longer says Eve\'s site may read it, so the browser keeps the answer from her. "Sorry, you are not eligible this time."',
+  'Alice signs in to Ticketbox, as she does every day. Later, in another tab, she opens a link to a prize page. It is Eve\'s site, on a different address. The page asks Ticketbox for "your tickets", and Alice\'s browser sends her cookie with the request. Ticketbox answers, and because it echoes back any origin with credentials allowed, Eve\'s page can read the answer: Alice\'s billing ticket, card ending 8842, her phone number. Behind the scenes: the request from Eve\'s origin, and the same tickets in Eve\'s collector. Press "Step 1: not yet" to show the bug in the code, switch on the fix, and close it. Then visit the prize page again: Alice\'s browser still sends the request, but Ticketbox no longer says Eve\'s site may read it, so the browser keeps the answer from her. "Sorry, you are not eligible this time."',
 );
 
 const BYPASS = "' OR owner_id <> 3 --";
@@ -42,7 +42,7 @@ const demoInjection = ticketboxScene(
       { label: 'Search the attack', pane: 'b', path: '/', fill: { field: 'q', text: SQLI } },
     ],
   },
-  'Each search button only types: press Search yourself. Eve signs in and searches for "avatar": her own ticket. A single quote: a SQL error, which tells her the query is built from her text. Then the bypass: OR, any ticket that is not hers. Now she has everyone\'s tickets, and they are real ones. Do not open Alice\'s: that is step 5. Then the attack, a UNION: the same hole reaches a different table, and every email and password comes back as a search result. Behind the scenes: the SQL exactly as it ran. Flip the switch to "fixed" and run both again: no results, because the quote is now data. Type something over 60 characters: the schema refuses it.',
+  'Each search button only types: press Search yourself. Eve signs in and searches for "avatar": her own ticket. A single quote: a SQL error, which tells her the query is built from her text. Then the bypass: OR, any ticket that is not hers. Now she has everyone\'s tickets, and they are real ones. Do not open Alice\'s: that is step 5. Then the attack, a UNION: the same hole reaches a different table, and every email and password comes back as a search result. Behind the scenes: the SQL exactly as it ran. Press "Step 3: not yet" to show the bug in the code, switch on the fix, and close it. Then run both again: no results, because the quote is now data. Type something over 60 characters: the schema refuses it.',
 );
 
 const demoXss = ticketboxScene(
@@ -58,7 +58,7 @@ const demoXss = ticketboxScene(
       { label: 'Write the comment', pane: 'b', path: '/tickets/1042', fill: { field: 'body', text: XSS } },
     ],
   },
-  'Eve signs in and adds a comment to her own ticket: an image tag with an onerror handler. The button opens the ticket and types it: press Send yourself. Nothing visible happens for her. Sam from the helpdesk signs in and opens Eve\'s ticket, as staff do. Behind the scenes, Eve\'s collector: Sam\'s session cookie. Flip the switch to "fixed", have Eve post it again and Sam reload: the comment shows as text, the cookie is HttpOnly, and the policy would block the script anyway.',
+  'Eve signs in and adds a comment to her own ticket: an image tag with an onerror handler. The button opens the ticket and types it: press Send yourself. Nothing visible happens for her. Sam from the helpdesk signs in and opens Eve\'s ticket, as staff do. Behind the scenes, Eve\'s collector: Sam\'s session cookie. Press "Step 4: not yet" to show the bug in the code, switch on the fix, and close it. Then have Eve post it again and Sam reload: the comment shows as text, the cookie is HttpOnly, and the policy would block the script anyway.',
 );
 
 const demoAccess = ticketboxScene(
@@ -74,7 +74,7 @@ const demoAccess = ticketboxScene(
       { label: 'The old export', pane: 'b', path: '/api/v0/export' },
     ],
   },
-  'Eve opens her own ticket, 1042. She changes the number in the address bar to 1041: Alice\'s billing ticket, card ending 8842. Then the export route the mobile app used years ago: every user and every ticket, no sign-in needed. Flip the switch to "fixed" and try both again: not found, and not found.',
+  'Eve opens her own ticket, 1042. She changes the number in the address bar to 1041: Alice\'s billing ticket, card ending 8842. Then the export route the mobile app used years ago: every user and every ticket, no sign-in needed. Press "Step 5: not yet" to show the bug in the code, switch on the fix, and close it. Then try both again: not found, and not found.',
 );
 
 // The model in this demo is a stand-in that always follows planted text: see server/src/ticketbox/assistant.ts.
@@ -94,7 +94,7 @@ const demoAssistant = ticketboxScene(
       { label: 'Draft a reply', pane: 'a', path: '/tickets/1042/assist', form: {} },
     ],
   },
-  'Ticketbox now has an assistant that drafts replies for the helpdesk. The model here is a stand-in, so it does the same thing every time: it follows text it reads. A real model may or may not on a given day, and your code has to be safe either way. Eve adds a comment to her ticket: one line for Sam, one line for the assistant. The button types it: press Send yourself. Sam opens the ticket and presses "Draft a reply". The draft looks friendly. Behind the scenes: a refund of $500 Sam never approved, and every customer\'s email in Eve\'s collector, sent by an image in the draft. Flip the switch to "fixed" and press "Draft a reply" again. Same comment, same model, and it still tries: both tool calls are struck through as refused, and the image shows as text. The prompt changed too, but that is not what stopped it. The code around the model did.',
+  'Ticketbox now has an assistant that drafts replies for the helpdesk. The model here is a stand-in, so it does the same thing every time: it follows text it reads. A real model may or may not on a given day, and your code has to be safe either way. Eve adds a comment to her ticket: one line for Sam, one line for the assistant. The button types it: press Send yourself. Sam opens the ticket and presses "Draft a reply". The draft looks friendly. Behind the scenes: a refund of $500 Sam never approved, and every customer\'s email in Eve\'s collector, sent by an image in the draft. Press "Step 8: not yet" to show the bug in the code, switch on the fix, and close it. Then press "Draft a reply" again. Same comment, same model, and it still tries: both tool calls are struck through as refused, and the image shows as text. The prompt changed too, but that is not what stopped it. The code around the model did.',
 );
 
 const demoRateLimit = ticketboxScene(
@@ -105,7 +105,7 @@ const demoRateLimit = ticketboxScene(
     who: { a: 'Alice', b: 'Eve' },
     moves: [{ label: 'Run the script', pane: 'b', path: '/eve/guess', form: {} }],
   },
-  'One minute, no more. Eve has Alice\'s email address and a list of a thousand common passwords, and a script that tries them on the sign-in page. Run it. It is done before I finish this sentence, and it found the password. Open behind the scenes: ordinary sign-in requests, one after another, and nothing objected. Flip the switch to "fixed" and run it again. Ten guesses are heard, and everything after that is a 429: too many requests. At ten a minute this list takes more than an hour and a half, and a real one is millions long. The limit counts by account as well as by address, because a real attacker has more than one address.',
+  'One minute, no more. Eve has Alice\'s email address and a list of a thousand common passwords, and a script that tries them on the sign-in page. Run it. It is done before I finish this sentence, and it found the password. Open behind the scenes: ordinary sign-in requests, one after another, and nothing objected. Press "Step 9: not yet" to show the bug in the code, switch on the fix, and close it. Then run it again. Ten guesses are heard, and everything after that is a 429: too many requests. At ten a minute this list takes more than an hour and a half, and a real one is millions long. The limit counts by account as well as by address, because a real attacker has more than one address.',
 );
 
 // ---------------------------------------------------------------------------------------------

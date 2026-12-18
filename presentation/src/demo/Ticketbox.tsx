@@ -3,8 +3,8 @@
  * server. Browser A is the victim (Alice, or Sam from the helpdesk); browser B is Eve.
  *
  * Opening a demo sets the server's fix switches to "every step before this one is done", so each
- * demo starts from where the talk is. The switch in the header turns this step's fix on and off,
- * live: run the attack, flip the switch, run it again.
+ * demo starts from where the talk is. The button in the header opens the code with the bug in it, and
+ * a switch that fixes it, in the app as well: run the attack, fix the code, run it again.
  *
  * "Behind the scenes" swaps browser A for what the server saw: each request, the SQL it ran, the
  * headers it sent back, and what reached Eve's collector.
@@ -14,6 +14,7 @@ import { fixedThrough, STEPS, type Exchange, type FixId, type Inspection } from 
 import type { Scene } from '@talk/engine';
 import { Scope, useShared } from '@talk/engine';
 import { usePolling } from '@talk/engine';
+import { CODE } from './code.ts';
 import './demo.css';
 import './ticketbox.css';
 
@@ -221,10 +222,51 @@ function Inspector({ step }: { step: number }) {
   );
 }
 
+/** The code behind this step: the bug, and a switch that fixes it here and in the app. */
+function CodeModal({ step, fixed, setFixed, close }: { step: number; fixed: boolean; setFixed: (next: boolean) => void; close: () => void }) {
+  const change = CODE[step];
+
+  // Before the deck hears it: Escape there opens the outline.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      close();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [close]);
+
+  return (
+    <div className="tb-shade" onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <section className="tb-code" role="dialog" aria-modal="true" aria-label={`Step ${step}: the code`}>
+        <header>
+          <h2>{fixed ? 'The fix' : 'The bug'}</h2>
+          <button type="button" role="switch" aria-checked={fixed} className="tb-toggle" onClick={() => setFixed(!fixed)}>
+            <span className="tb-track" aria-hidden="true" />Fixed
+          </button>
+          <button type="button" className="ghost" onClick={close}>Close</button>
+        </header>
+        <pre>
+          {change.lines.filter((line) => line.in === 'both' || (line.in === 'fix') === fixed).map((line, index) => (
+            <code key={index} className={line.in}>{line.text || ' '}</code>
+          ))}
+        </pre>
+        <p>{fixed ? change.fix : change.bug}</p>
+        <small>Simplified from the real code</small>
+      </section>
+    </div>
+  );
+}
+
 function TicketboxDemo({ id, heading, plan }: { id: string; heading: string; plan: DemoPlan }) {
   const step = STEPS[plan.step - 1];
   const [fixed, setFixed] = useShared('fixed', false);
   const [inspecting, setInspecting] = useShared('inspecting', false);
+  const [reading, setReading] = useShared('reading', false);
+  const close = useCallback(() => setReading(false), [setReading]);
+  // Leaving the demo closes the code, so coming back starts at the browsers.
+  useEffect(() => close, [close]);
 
   // Every step before this one is done; this one is as the switch says.
   useEffect(() => {
@@ -252,7 +294,7 @@ function TicketboxDemo({ id, heading, plan }: { id: string; heading: string; pla
     <div className="demo tb-demo">
       <header className="demo-header">
         <h1 className="grow">{heading}</h1>
-        <button type="button" className={fixed ? 'tb-switch on' : 'tb-switch'} aria-pressed={fixed} onClick={() => setFixed(!fixed)}>
+        <button type="button" className={fixed ? 'tb-switch on' : 'tb-switch'} aria-haspopup="dialog" onClick={() => setReading(true)}>
           Step {plan.step}: {fixed ? 'fixed' : 'not yet'}
         </button>
         {inspecting && <button type="button" className="ghost" onClick={() => void reset()}>Reset</button>}
@@ -274,6 +316,7 @@ function TicketboxDemo({ id, heading, plan }: { id: string; heading: string; pla
         </div>
         {inspecting && <Inspector step={plan.step} />}
       </div>
+      {reading && <CodeModal step={plan.step} fixed={fixed} setFixed={setFixed} close={close} />}
     </div>
   );
 }
