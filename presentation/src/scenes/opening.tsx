@@ -140,7 +140,7 @@ function DoorView() {
         <Stat
           id="door-exploit"
           figure="31%"
-          says="of breaches now start with an exploited vulnerability: ahead of stolen passwords, for the first time in 19 years"
+          says="of breaches start with an exploited vulnerability: now the most common way in, ahead of stolen passwords"
           source="Verizon, Data Breach Investigations Report 2026"
         />
       </div>
@@ -152,7 +152,7 @@ const door: Scene = {
   id: 'open-door',
   title: 'How do they get in?',
   notes:
-    'Second: how do they get in? For nineteen years of Verizon\'s report the answer was stolen credentials. This year, for the first time, the top way in is exploiting a vulnerability: about a third of breaches. That is a bug in code someone like us shipped, or a library we depend on.',
+    'Second: how do they get in? The top answer in Verizon\'s report used to be stolen credentials. This year it is exploiting a vulnerability: about a third of breaches. That is a bug in code someone like us shipped, or a library we depend on.',
   View: DoorView,
   steps: [],
 };

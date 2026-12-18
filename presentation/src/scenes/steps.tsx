@@ -268,14 +268,14 @@ function RaceView() {
           id="race-them"
           className="race-row race-them"
           figure="&minus;7 days"
-          says={<>On average, attackers exploit a bug a week <em>before</em> a fix is out</>}
+          says={<>On average, attackers exploit a bug an estimated week <em>before</em> a fix is out</>}
           source="Mandiant, M-Trends 2026"
         />
         <Stat
           id="race-us"
           className="race-row race-us"
           figure="43 days"
-          says="is how long it takes to fix one we know is being exploited, and only 26% are ever fully fixed"
+          says="is the median time to fix one we know is being exploited. Only 26% were fully fixed in 2025"
           source="Verizon, Data Breach Investigations Report 2026"
           hidden
         />
@@ -289,12 +289,12 @@ export const raceScene: Scene = {
   id: 'race-to-patch',
   title: 'Who gets there first?',
   notes:
-    'On to step 2, dependencies, and the question that makes it urgent: how much time do we have? Mandiant measures the time from a fix being published to the first attack. It has gone negative: on average, attackers are exploiting bugs a week before the vendor has a patch.',
+    'On to step 2, dependencies, and the question that makes it urgent: how much time do we have? Mandiant measures the time from a fix being published to the first attack. Their estimate has gone negative: on average, attackers are exploiting bugs a week before the vendor has a patch.',
   View: RaceView,
   steps: [
     {
       notes:
-        'And us? For the bugs we know are being exploited right now, the median time to fix is 43 days, and only about a quarter get fully fixed. That gap is why updating your dependencies is a Monday job, not a quarterly one.',
+        'And us? For the bugs we know are being exploited right now, the median time to fix is 43 days, and only about a quarter were fully fixed last year. That gap is why updating your dependencies is a Monday job, not a quarterly one.',
       build: (tl) => { show(tl, '#race-us'); },
     },
   ],
