@@ -3,7 +3,7 @@ import type { OutlineSection } from '@talk/engine';
 import type { Scene } from '@talk/engine';
 import { closingScenes } from './closing.tsx';
 import { openingScenes } from './opening.tsx';
-import { actTitles, stepScenes } from './steps.tsx';
+import { actTitles, aiDoorScene, raceScene, stepScenes } from './steps.tsx';
 
 // ---------------------------------------------------------------------------------------------
 // The live demos. Each runs the real Ticketbox; the switch in its header turns its step's fix on.
@@ -101,9 +101,9 @@ const demoAssistant = ticketboxScene(
 
 const everything: Scene[] = [
   ...Object.values(openingScenes),
-  actTitles[1], stepScenes[1], demoCors, stepScenes[2],
+  actTitles[1], stepScenes[1], demoCors, raceScene, stepScenes[2],
   actTitles[2], stepScenes[3], demoInjection, stepScenes[4], demoXss, stepScenes[5], demoAccess, stepScenes[6], stepScenes[7],
-  actTitles[3], stepScenes[8], demoAssistant, stepScenes[9], stepScenes[10],
+  actTitles[3], aiDoorScene, stepScenes[8], demoAssistant, stepScenes[9], stepScenes[10],
   ...Object.values(closingScenes),
 ];
 
@@ -125,24 +125,24 @@ function retell(id: string, notes: Record<number, string>): Scene {
   };
 }
 
-const opening = ['open-title', 'open-hook', 'open-cost', 'open-door', 'open-race', 'open-ai', 'open-bio', 'open-plan'].map(pick);
-const actOne = ['act-1', 'step-1', 'demo-1', 'step-2'].map(pick);
-const actThree = ['act-3', 'step-8', 'demo-8', 'step-9', 'step-10'].map(pick);
+const opening = ['open-title', 'open-hook', 'open-cost', 'open-door', 'open-bio', 'open-plan'].map(pick);
+const actOne = ['act-1', 'step-1', 'demo-1', 'race-to-patch', 'step-2'].map(pick);
+const actThree = ['act-3', 'ai-door', 'step-8', 'demo-8', 'step-9', 'step-10'].map(pick);
 const closing = ['close-checklist', 'close-case', 'close-thanks'].map(pick);
 
 /** Forty-five minutes: four live demos (1, 3, 4 and 8), with step 5 told on its slide. */
 const short: Scene[] = [
-  // 0:00 Title, hook, the numbers, who I am, the plan.
+  // 0:00 Title, hook, two numbers, who I am, the plan.
   ...opening,
-  // 8:00 Monday morning, with demo 1 by 9:00.
+  // 6:00 Monday morning, with demo 1 by 7:00, then the race to patch and step 2.
   ...actOne,
-  // 16:00 The code. Demo 3 by 18:00, demo 4 by 23:00. Start step 6 by 29:00 whatever happens.
+  // 15:00 The code. Demo 3 by 17:00, demo 4 by 22:00. Start step 6 by 28:00 whatever happens.
   pick('act-2'), pick('step-3'), pick('demo-3'), pick('step-4'), pick('demo-4'),
   retell('step-5', {
     0: 'Step 5: access control. Number one on the OWASP list. In Ticketbox, Eve is a customer. Change the number in the address bar and she reads Alice\'s billing ticket, card ending 8842. And an export route the old mobile app used has no check at all: every user, every ticket.',
   }),
   pick('step-6'), pick('step-7'),
-  // 33:00 The new doors, with demo 8 by 34:00.
+  // 32:00 The new doors, the AI breach figure, then step 8, with demo 8 by 33:00.
   ...actThree,
   // 41:00 Start this by 41:00 whatever happens.
   ...closing,
@@ -152,11 +152,11 @@ const short: Scene[] = [
 const long: Scene[] = [
   // 0:00 Title, hook, the numbers, who I am, the plan.
   ...opening,
-  // 9:00 Monday morning, with demo 1 by 10:00.
+  // 7:00 Monday morning, with demo 1 by 8:00, then the race to patch and step 2.
   ...actOne,
-  // 18:00 The code, with three demos. Start step 6 by 39:00 whatever happens.
+  // 17:00 The code, with three demos. Start step 6 by 38:00 whatever happens.
   pick('act-2'), pick('step-3'), pick('demo-3'), pick('step-4'), pick('demo-4'), pick('step-5'), pick('demo-5'), pick('step-6'), pick('step-7'),
-  // 44:00 The new doors, with demo 8 by 45:00.
+  // 43:00 The new doors, the AI breach figure, then step 8, with demo 8 by 44:00.
   ...actThree,
   // 55:00 Start this by 55:00 whatever happens.
   ...closing,
@@ -168,17 +168,17 @@ export type Talk = keyof typeof talks;
 /** How the outline groups each cut, with the planned minutes for each part. */
 export const sections: Record<Talk, OutlineSection[]> = {
   '45': [
-    { title: 'Opening', start: 'open-title', minutes: 8 },
-    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 8 },
+    { title: 'Opening', start: 'open-title', minutes: 6 },
+    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 9 },
     { title: 'Act 2: Fix the code', start: 'act-2', minutes: 17 },
-    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 8 },
+    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 9 },
     { title: 'Take-home', start: 'close-checklist', minutes: 4 },
   ],
   '60': [
-    { title: 'Opening', start: 'open-title', minutes: 9 },
-    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 9 },
+    { title: 'Opening', start: 'open-title', minutes: 7 },
+    { title: 'Act 1: Lock the doors', start: 'act-1', minutes: 10 },
     { title: 'Act 2: Fix the code', start: 'act-2', minutes: 26 },
-    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 11 },
+    { title: 'Act 3: Watch the new doors', start: 'act-3', minutes: 12 },
     { title: 'Take-home', start: 'close-checklist', minutes: 4 },
   ],
 };

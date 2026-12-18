@@ -5,11 +5,16 @@
  *
  * The fix on each slide is the code Ticketbox's switch runs (server/src/ticketbox), shortened to
  * what fits at 40 pixels. Keep the two in step.
+ *
+ * Two scenes sit just before the step they introduce: the race to patch (before step 2) and the
+ * AI breach figure (before step 8). They are not steps, so they are exported on their own and
+ * placed by scenes/index.tsx.
  */
 import type { ReactNode } from 'react';
 import { ACTS, STEPS, type Act, type Step } from '@ticketbox/shared';
-import { CodeCard } from '../art/html.tsx';
+import { CodeCard, SceneTitle } from '../art/html.tsx';
 import { show } from '@talk/engine';
+import { Stat } from './stat.tsx';
 import type { Scene } from '@talk/engine';
 import { sectionTitle } from '@talk/engine';
 import './steps.css';
@@ -71,7 +76,7 @@ const TELLING: Record<number, Telling> = {
     ),
     check: 'The same gates run on every change, whoever wrote it',
     notes: [
-      'Step 2: dependencies. Remember the 31 percent: exploited vulnerabilities are now the top way in, and most of the code you ship is code you did not write.',
+      'So, step 2. Remember the 31 percent from the start: exploited vulnerabilities are now the top way in, and most of the code you ship is code you did not write.',
       'Turn on automatic update pull requests, and make the pipeline fail on a high-severity advisory. An hour, and it keeps working while you sleep.',
       'And make the gate apply to everything: every change goes through the same tests, audit and review, whoever wrote it. Nothing gets a pass because it looks finished.',
     ],
@@ -168,7 +173,7 @@ const TELLING: Record<number, Telling> = {
     check: 'Treat what the model reads, and what it writes, as untrusted',
     rules: 'Prompt injection, output handling, least-privilege tools, and evals in CI',
     notes: [
-      'Step 8, act three: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, or Eve, is writing part of the prompt. I will show you in a moment.',
+      'Step 8: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, or Eve, is writing part of the prompt. I will show you in a moment.',
       'Three rules. Give it the fewest tools it needs: it can read a ticket, it cannot issue a refund. Treat its output like user input: validate it against a schema and encode it, never render it raw. And write evals: a set of injection attempts that run in CI, like any other test.',
       'This is the same lesson as steps 3 and 4, one layer up. Prompt injection is injection. Unsafe output handling is XSS. The model is not the security boundary: your code around it is.',
     ],
@@ -247,6 +252,77 @@ function stepScene(step: Step): Scene {
 }
 
 export const stepScenes: Record<number, Scene> = Object.fromEntries(STEPS.map((step) => [step.number, stepScene(step)]));
+
+// ---------------------------------------------------------------------------------------------
+// Two figures that open a step
+// ---------------------------------------------------------------------------------------------
+
+function RaceView() {
+  return (
+    <>
+      <SceneTitle>Who gets there first?</SceneTitle>
+      <div className="race">
+        <Stat
+          id="race-them"
+          className="race-row race-them"
+          figure="&minus;7 days"
+          says={<>On average, attackers exploit a bug a week <em>before</em> a fix is out</>}
+          source="Mandiant, M-Trends 2026"
+        />
+        <Stat
+          id="race-us"
+          className="race-row race-us"
+          figure="43 days"
+          says="is how long it takes to fix one we know is being exploited, and only 26% are ever fully fixed"
+          source="Verizon, Data Breach Investigations Report 2026"
+          hidden
+        />
+      </div>
+    </>
+  );
+}
+
+/** Played straight before step 2, so its opening note is what introduces the step. */
+export const raceScene: Scene = {
+  id: 'race-to-patch',
+  title: 'Who gets there first?',
+  notes:
+    'On to step 2, dependencies, and the question that makes it urgent: how much time do we have? Mandiant measures the time from a fix being published to the first attack. It has gone negative: on average, attackers are exploiting bugs a week before the vendor has a patch.',
+  View: RaceView,
+  steps: [
+    {
+      notes:
+        'And us? For the bugs we know are being exploited right now, the median time to fix is 43 days, and only about a quarter get fully fixed. That gap is why updating your dependencies is a Monday job, not a quarterly one.',
+      build: (tl) => { show(tl, '#race-us'); },
+    },
+  ],
+};
+
+function AiDoorView() {
+  return (
+    <>
+      <SceneTitle>Your AI features are a <em>door in</em></SceneTitle>
+      <div className="stats">
+        <Stat
+          id="ai-breach"
+          figure="20%+"
+          says="of organisations had a breach of their own AI models or apps"
+          source="IBM, Cost of a Data Breach Report 2026"
+        />
+      </div>
+    </>
+  );
+}
+
+/** Played straight after the act 3 title and before step 8, so its note leads into the step. */
+export const aiDoorScene: Scene = {
+  id: 'ai-door',
+  title: 'Your AI features are a door in',
+  notes:
+    'Act three starts with where most of us are right now: we are adding AI features. More than one organisation in five has already had a breach of an AI model or an AI app of their own. That is a new door, and step 8 is about it.',
+  View: AiDoorView,
+  steps: [],
+};
 
 const ACT_NOTES: Record<Act, string> = {
   1: 'Act one: lock the doors. Two steps that are mostly configuration, for Monday morning.',
