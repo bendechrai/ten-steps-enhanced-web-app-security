@@ -155,5 +155,6 @@
 .plan-act { flex: 1; padding: 32px 36px; border-radius: 32px; background: var(--panel); border: 2px solid var(--line); }
 .plan-act h2 { margin: 0 0 24px; font-size: 56px; line-height: 1.1; }
 .plan-act h2 small { display: block; margin-top: 10px; font-size: 40px; font-weight: 500; color: var(--cipher); }
+.plan-act h2 .plan-effort { margin-top: 0; color: var(--muted); }
 .plan-act ol { margin: 0; padding-left: 72px; font-size: 44px; line-height: 1.55; }
 .plan-act li::marker { color: var(--muted); font-weight: 700; }

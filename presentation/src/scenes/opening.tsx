@@ -208,7 +208,12 @@ const bio: Scene = {
 // The plan: ten steps in three acts, ordered by impact for effort
 // ---------------------------------------------------------------------------------------------
 
-const BAND: Record<Act, string> = { 1: 'Monday morning', 2: 'This sprint', 3: 'This quarter' };
+/** When to do each act, and roughly how much work it is. */
+const BAND: Record<Act, { when: string; effort: string }> = {
+  1: { when: 'Monday', effort: 'A morning' },
+  2: { when: 'This sprint', effort: 'A few days each' },
+  3: { when: 'This quarter', effort: 'A sprint or two' },
+};
 
 function PlanView() {
   return (
@@ -217,7 +222,7 @@ function PlanView() {
       <div className="plan">
         {([1, 2, 3] as Act[]).map((act) => (
           <section key={act} className="plan-act" id={`plan-act-${act}`} style={{ opacity: 0 }}>
-            <h2>{ACTS[act]}<small>{BAND[act]}</small></h2>
+            <h2>{ACTS[act]}<small>{BAND[act].when}</small><small className="plan-effort">{BAND[act].effort}</small></h2>
             <ol>
               {STEPS.filter((step) => step.act === act).map((step) => (
                 <li key={step.number} value={step.number}>{PLAN_NAMES[step.number]}</li>
@@ -252,15 +257,15 @@ const plan: Scene = {
   View: PlanView,
   steps: [
     {
-      notes: 'Act one: lock the doors. Two things you can do on Monday morning, before lunch, that close the widest holes.',
+      notes: 'Act one: lock the doors. Two things you can do on Monday, before lunch, that close the widest holes. A morning.',
       build: (tl) => { show(tl, '#plan-act-1'); },
     },
     {
-      notes: 'Act two: fix the code. The classic web holes, the ones the OWASP Top 10 is mostly about. Each one is a day or a few days: this sprint.',
+      notes: 'Act two: fix the code. The classic web holes, the ones the OWASP Top 10 is mostly about. Start them this sprint, and allow a few days for each.',
       build: (tl) => { show(tl, '#plan-act-2'); },
     },
     {
-      notes: 'Act three: watch the new doors. Your AI features, bots, and knowing when something has gone wrong. This quarter. A checklist of all ten is at the end, with a QR code, so there is no need to write these down.',
+      notes: 'Act three: watch the new doors. Your AI features, bots, and knowing when something has gone wrong. A sprint or two of work, some time this quarter. A checklist of all ten is at the end, with a QR code, so there is no need to write these down.',
       build: (tl) => { show(tl, '#plan-act-3'); },
     },
   ],
