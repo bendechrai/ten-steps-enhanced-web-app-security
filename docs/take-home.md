@@ -43,7 +43,7 @@ For each step: what to do, and how to check it holds.
 ## For your manager
 
 - The average data breach costs **$4.99M** (IBM, Cost of a Data Breach Report 2026).
-- **31%** of breaches now start with an exploited vulnerability, ahead of stolen credentials
+- **31%** of breaches start with an exploited vulnerability, which is what step 2 is for
   (Verizon, 2026 Data Breach Investigations Report).
 - Steps 1 and 2 take a morning.
 
