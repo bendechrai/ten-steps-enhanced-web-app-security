@@ -187,7 +187,7 @@ function BioView() {
         <img src={`${import.meta.env.BASE_URL}images/speaker.jpg`} alt="Ben Dechrai" />
         <figcaption>
           <strong>Ben Dechrai</strong>
-          <span>I work at Anthropic</span>
+          <span className="opening-bio-work">I work at Anthropic</span>
           <span>@bendechrai</span>
         </figcaption>
       </figure>

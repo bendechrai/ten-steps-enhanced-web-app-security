@@ -93,6 +93,12 @@
   font-size: 48px;
   color: var(--cipher);
 }
+.opening-bio-photo .opening-bio-work {
+  font-family: inherit;
+  font-size: 44px;
+  color: var(--text);
+  white-space: nowrap;
+}
 
 /* ---- The hook ---- */
 .opening-title h1 { font-size: 116px; }
