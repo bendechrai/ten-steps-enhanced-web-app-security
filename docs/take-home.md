@@ -11,7 +11,8 @@ For each step: what to do, and how to check it holds.
    *Check:* run the policy report-only for a week before enforcing it.
 2. **Patch dependencies automatically, and gate the pipeline.** Automatic update pull requests,
    and a CI step that fails on a high-severity advisory.
-   *Check:* the same gates run on every change, whoever wrote it.
+   *Check:* the same gates run on every change, whoever wrote it. When an `npm audit` advisory
+   does not apply to you, record why and when to look again, and keep the gate on.
 
 ## This sprint
 
@@ -35,11 +36,14 @@ For each step: what to do, and how to check it holds.
 
 8. **Treat your AI features as untrusted input and output.** The fewest tools the model needs,
    its output validated and encoded like user input, and evals for prompt injection in CI.
-   (OWASP LLM01, LLM05, LLM06.)
+   (OWASP LLM01, LLM05, LLM06.) *Check:* the injection evals run in CI on every change to the
+   prompt, the model or the tools, and fail the build if one gets through.
 9. **Rate-limit, and defend against bots and DDoS.** Limits per IP and per account on sensitive
-   routes, an edge service in front, and token budgets on AI endpoints.
+   routes, an edge service in front, and token budgets on AI endpoints. *Check:* run a script
+   against sign-in and against an AI endpoint, and see it refused with a 429.
 10. **Log, alert, and practise the response.** Log security events, alert on patterns, and
-    rehearse who does what. *Check:* logs hold no secrets or prompts.
+    rehearse who does what. *Check:* logs hold no secrets or prompts, and the response has been
+    rehearsed once.
 
 ## For your manager
 
