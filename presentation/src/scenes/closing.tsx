@@ -49,7 +49,7 @@ const takeHome: Scene = {
 
 const CASE = [
   { figure: '$4.99M', says: 'is what the average breach costs', source: 'IBM 2026' },
-  { figure: '31%', says: 'of breaches start with a bug like the ones we fixed today', source: 'Verizon DBIR 2026' },
+  { figure: '31%', says: 'of breaches start with an exploited vulnerability, which is what step 2 is for', source: 'Verizon DBIR 2026' },
   { figure: '1 morning', says: 'is what steps 1 and 2 take', source: 'This talk' },
 ];
 
@@ -75,7 +75,7 @@ const forYourManager: Scene = {
   notes: 'And when you take this back to your manager, or your client, this is the case in three lines. A breach costs about five million dollars on average.',
   View: CaseView,
   steps: [
-    { notes: 'About a third of them start with the kind of bug we fixed today.', build: (tl) => { show(tl, '#case-1'); } },
+    { notes: 'About a third of them start with an exploited vulnerability, which is what step 2 is for.', build: (tl) => { show(tl, '#case-1'); } },
     { notes: 'And the first two steps take a morning. That is not a hard sell.', build: (tl) => { show(tl, '#case-2'); } },
   ],
 };
