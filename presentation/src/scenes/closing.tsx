@@ -9,8 +9,12 @@ import type { Scene } from '@talk/engine';
 import { QrCode } from '@talk/engine';
 import './closing.css';
 
-/** Where the QR code on the last slide goes: the checklist and every source, in the repository. */
-export const TAKE_HOME_URL = 'https://github.com/bendechrai/ten-steps-enhanced-web-app-security/blob/main/docs/take-home.md';
+/**
+ * Where the QR code on the last slide goes: the checklist and every source, in the repository.
+ * The branch in the URL must follow docs/take-home.md: if the talk moves to another branch (main
+ * after a merge, say), change it here too, or the QR code will 404.
+ */
+export const TAKE_HOME_URL = 'https://github.com/bendechrai/ten-steps-enhanced-web-app-security/blob/talk-rebuild/docs/take-home.md';
 
 const BANDS: Effort[] = ['Monday', 'This sprint', 'This quarter'];
 
