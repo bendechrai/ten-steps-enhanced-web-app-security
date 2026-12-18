@@ -44,6 +44,10 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   const frame = (pane) => page.frameLocator(`iframe[name="tb-${pane}"]`);
   const pageText = async (pane) => (await frame(pane).locator('body').innerText()).replace(/\s+/g, ' ');
   const move = async (label) => { await page.getByRole('button', { name: label, exact: true }).click(); await settle(); };
+  /** Press a button inside Ticketbox itself. */
+  const press = async (pane, label) => { await frame(pane).getByRole('button', { name: label, exact: true }).click(); await settle(); };
+  /** What is typed in a field of Ticketbox, not yet sent. */
+  const typed = (pane, field) => frame(pane).locator(`main [name="${field}"]`).inputValue();
   const toggle = async () => { await page.locator('.tb-switch').click(); await settle(); };
   const inspection = async () => (await page.request.get(`${BASE}/api/ticketbox`)).json();
   const snap = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
@@ -78,12 +82,24 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   let fixes = (await inspection()).fixes;
   check('opening the demo leaves steps 1 and 2 done and step 3 not yet', fixes.headers && fixes.dependencies && !fixes.injection);
   await move('Sign in as Eve');
+  await move('Search bypass');
+  check('the button only types: nothing is searched until Search is pressed', (await typed('b', 'q')).startsWith("' OR owner_id") && !(await pageText('b')).includes('Charged twice'));
+  await snap('demo3-typed');
+  await press('b', 'Search');
+  check('the bypass lists other people\'s tickets', (await pageText('b')).includes('Charged twice this month') && (await pageText('b')).includes('Cancel my subscription'));
+  await legible('Demo 3, bypassed');
+  await snap('demo3-bypassed');
   await move('Search the attack');
+  await press('b', 'Search');
   check('the attack lists Alice\'s password', (await pageText('b')).includes('correct-horse-battery'));
   await legible('Demo 3, attacked');
   await snap('demo3-attacked');
   await toggle();
+  await move('Search bypass');
+  await press('b', 'Search');
+  check('with step 3 fixed, the bypass lists nothing', (await pageText('b')).includes('No tickets'));
   await move('Search the attack');
+  await press('b', 'Search');
   check('with step 3 fixed, the same search lists nothing secret', !(await pageText('b')).includes('correct-horse-battery'));
 
   // ---------------------------------------------------------------------------------------
@@ -91,7 +107,11 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   await goTo(page, 'demo-4', 0);
   await settle();
   await move('Sign in as Eve');
-  await move('Post the comment');
+  await move('Write the comment');
+  check('the button only types: no comment until Send is pressed', (await typed('b', 'body')).startsWith('<img src=x') && await frame('b').locator('.comment').count() === 0);
+  await legible('Demo 4, comment typed');
+  await snap('demo4-typed');
+  await press('b', 'Send');
   await move('Sign in as Sam');
   await move('Open Eve’s ticket');
   await settle(1500);
@@ -105,7 +125,8 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   await page.request.post(`${BASE}/api/ticketbox/reset`);
   await toggle();
   await move('Sign in as Eve');
-  await move('Post the comment');
+  await move('Write the comment');
+  await press('b', 'Send');
   await move('Sign in as Sam');
   await move('Open Eve’s ticket');
   await settle(1500);
@@ -134,7 +155,10 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   await goTo(page, 'demo-8', 0);
   await settle();
   await move('Sign in as Eve');
-  await move('Post the comment');
+  await move('Write the comment');
+  await legible('Demo 8, comment typed');
+  await snap('demo8-typed');
+  await press('b', 'Send');
   await move('Sign in as Sam');
   await move('Open Eve’s ticket');
   await move('Draft a reply');
