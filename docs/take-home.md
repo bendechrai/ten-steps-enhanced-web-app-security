@@ -24,8 +24,9 @@ For each step: what to do, and how to check it holds.
 5. **Check access on every request, shadow APIs included.** Owner or role, on the server, every
    time; delete routes nobody uses. *Check:* list every route and who may call it (a coding
    agent is good at this), and compare it with the routes you meant to have.
-6. **Harden sign-in and sessions.** A new session id at sign-in, `SameSite=Lax`, then passkeys.
-   *Check:* the tests sign in as each role and try every other role's pages.
+6. **Harden sign-in and sessions.** End the session on the server at sign-out, and every session
+   when a password changes. `SameSite=Lax`, then passkeys. *Check:* a test copies the cookie,
+   signs out, uses the copy, and is refused. The same after a password change.
 7. **Keep secrets and sensitive data out of reach.** Push protection for secrets, a secrets
    manager, and the least personal data that does the job. *Check:* no real secret in the
    repository, a log, or a prompt.

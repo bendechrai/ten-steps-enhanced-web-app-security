@@ -60,10 +60,14 @@ says what the slide or demo shows, what is true, and what was done about it.
 - Returning 404 for someone else's ticket avoids confirming that it exists. It is a sensible
   default, not a rule: say "rather than" on stage, not "never 403".
 
-## Step 6: session fixation
+## Step 6: a session that survives sign-out
 
-- Modern frameworks issue a new session at sign-in by default. Ticketbox reuses the old id to show
-  why that default matters; the notes say "Ticketbox reuses", not "most apps reuse".
+- Ticketbox keeps its sessions on the server, so ending one is a single delete. Apps that use signed
+  tokens (JWTs) have nothing to delete: they need short lifetimes, or a list of revoked tokens.
+- The notes point back to the cookie stolen in step 4. By step 6 that hole is closed, but a session
+  can be copied in other ways: malware, a shared computer, a log. That is why this fix still matters.
+- Ticketbox has no change-password page, so ending every session on a new password is on the slide
+  as advice. The switch and the test cover sign-out only.
 
 ## Step 8: the assistant's model is a stand-in
 
