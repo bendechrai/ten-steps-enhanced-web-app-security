@@ -49,6 +49,8 @@ a { color: var(--accent); }
 form.search { display: flex; gap: 12px; margin-bottom: 20px; }
 input, textarea, button { font: inherit; }
 input, textarea { flex: 1; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; width: 100%; }
+textarea { display: block; resize: none; field-sizing: content; overflow-wrap: anywhere; }
+form.search { align-items: flex-start; }
 button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
 ul.tickets { list-style: none; padding: 0; margin: 0; }
 ul.tickets li { padding: 14px 16px; margin-bottom: 10px; background: #fff; border: 2px solid var(--line); border-radius: 12px; }

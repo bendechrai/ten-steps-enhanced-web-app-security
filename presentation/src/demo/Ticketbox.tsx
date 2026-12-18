@@ -19,6 +19,8 @@ import './ticketbox.css';
 
 type Pane = 'a' | 'b';
 
+interface Fill { field: string; text: string }
+
 /** A shortcut on a browser's toolbar: go to a page, or send a form, as the presenter would type it. */
 export interface Move {
   label: string;
@@ -26,6 +28,11 @@ export interface Move {
   path: string;
   /** Sent as a form POST to `path`, as if typed into the page and submitted. */
   form?: Record<string, string>;
+  /**
+   * Type this into the page's field of that name and stop: the presenter presses the page's own
+   * button. `path` is a page with the field, opened first if the browser is somewhere without it.
+   */
+  fill?: Fill;
   /** Load `path` from Eve's site, a different origin, rather than from Ticketbox (step 1). */
   site?: 'eve';
 }
@@ -63,11 +70,32 @@ async function setFixes(fixes: Partial<Record<FixId, boolean>>): Promise<void> {
   await fetch('/api/fixes', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fixes) });
 }
 
+/** Put the text in the page's field, and bring the field's form into view. False if the page has no such field. */
+function fillIn(frame: HTMLIFrameElement | null, { field, text }: Fill): boolean {
+  const page = frame?.contentWindow;
+  try {
+    const input = page?.document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`main [name="${field}"]`);
+    if (!page || !input) return false;
+    input.value = text;
+    // Scroll the page itself: scrollIntoView would move the stage around the frame as well.
+    const below = (input.form ?? input).getBoundingClientRect().bottom + 24 - page.innerHeight;
+    if (below > 0) page.scrollBy(0, below);
+    return true;
+  } catch {
+    return false; // Another origin's page.
+  }
+}
+
 function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [path, setPath] = useShared(`path-${pane}`, '/login');
   const [typed, setTyped] = useState(path);
   const name = `tb-${pane}`;
+  /** What a button last typed, shared so the notes window's button types on the stage too. */
+  const [filled, setFilled] = useShared<{ move: Fill; path: string; at: number } | null>(`filled-${pane}`, null);
+  const handled = useRef(filled?.at);
+  /** Text waiting for the page with its field to load. */
+  const waiting = useRef<Fill | null>(null);
 
   useEffect(() => setTyped(path), [path]);
 
@@ -76,6 +104,8 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
   // Keep the address bar honest when a link or form inside the page moves it. Eve's site is
   // another origin, so its address cannot be read: the bar keeps the one we sent it to.
   const onLoad = useCallback(() => {
+    if (waiting.current) fillIn(frame.current, waiting.current);
+    waiting.current = null;
     let here: string;
     try {
       const location = frame.current?.contentWindow?.location;
@@ -95,7 +125,16 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
     if (frame.current) frame.current.src = src(to);
   };
 
+  useEffect(() => {
+    if (!filled || filled.at === handled.current) return;
+    handled.current = filled.at;
+    if (fillIn(frame.current, filled.move)) return;
+    waiting.current = filled.move;
+    go(filled.path);
+  });
+
   const run = (move: Move) => {
+    if (move.fill) return setFilled({ move: move.fill, path: move.path, at: Date.now() });
     if (move.site === 'eve') return eve ? go(`${eve}${move.path}`) : undefined;
     if (!move.form) return go(move.path);
     // A real form, aimed at this browser's frame, so the browser handles cookies and redirects.

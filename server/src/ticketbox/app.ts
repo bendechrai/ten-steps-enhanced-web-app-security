@@ -152,9 +152,10 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
 
   // ---- Tickets ----
 
+  // Step 3's attack puts rows from another table in the list. Only a real ticket number gets a link.
   const list = (c: Context, rows: { id: number; subject: string }[]) => rows.length === 0
     ? '<p class="hint">No tickets.</p>'
-    : `<ul class="tickets">${rows.map((row) => `<li><span class="id">#${escapeHtml(row.id)}</span><a href="${base(c)}/tickets/${encodeURIComponent(row.id)}">${escapeHtml(row.subject)}</a></li>`).join('')}</ul>`;
+    : `<ul class="tickets">${rows.map((row) => `<li><span class="id">#${escapeHtml(row.id)}</span>${Number.isInteger(row.id) ? `<a href="${base(c)}/tickets/${row.id}">${escapeHtml(row.subject)}</a>` : `<span>${escapeHtml(row.subject)}</span>`}</li>`).join('')}</ul>`;
 
   const searchBox = (c: Context, q = '') => `
     <form class="search" method="get" action="${base(c)}/search">
@@ -218,7 +219,7 @@ export function createTicketbox(store: Store, fixes: FixSwitches): Hono {
       <div class="ticket-body">${userText(fixes.current, ticket.body)}</div>
       ${comments.map((comment) => `<div class="comment"><div class="by">${escapeHtml(comment.name)}${comment.role === 'staff' ? ' (staff)' : ''}</div>${userText(fixes.current, comment.body)}</div>`).join('')}
       <form class="search" method="post" action="${base(c)}/tickets/${ticket.id}/comments">
-        <input name="body" placeholder="Add a comment">
+        <textarea name="body" rows="1" placeholder="Add a comment"></textarea>
         <button>Send</button>
       </form>
       ${me.role === 'staff' ? assistantPanel(c, ticket.id) : ''}`);
