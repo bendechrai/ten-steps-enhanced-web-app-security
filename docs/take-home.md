@@ -11,6 +11,8 @@ For each step: what to do, and how to check it holds.
    *Check:* run the policy report-only for a week before enforcing it.
 2. **Patch dependencies automatically, and gate the pipeline.** Automatic update pull requests,
    and a CI step that fails on a high-severity advisory.
+   Lock down the pipeline as well: read-only permissions by default, and each action pinned to a
+   commit, not a tag.
    *Check:* the same gates run on every change, whoever wrote it. When an `npm audit` advisory
    does not apply to you, record why and when to look again, and keep the gate on.
 

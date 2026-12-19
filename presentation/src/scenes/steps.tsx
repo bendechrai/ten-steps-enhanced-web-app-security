@@ -76,17 +76,17 @@ const TELLING: Record<number, Telling> = {
     hole: 'Dependencies with known bugs being exploited, and nothing that would notice',
     fix: (
       <>
-        <span className="dim"># .github/dependabot.yml</span>{'\n'}
-        - package-ecosystem: npm{'\n'}
-        {'  '}schedule: {'{'} interval: daily {'}'}{'\n'}
-        <span className="dim"># and in CI, on every pull request</span>{'\n'}
-        <span className="hl">npm audit --audit-level=high</span>
+        <span className="dim"># Dependabot: npm and actions, daily</span>{'\n'}
+        <span className="dim"># CI, on every pull request:</span>{'\n'}
+        run: <span className="hl">npm audit --audit-level=high</span>{'\n'}
+        permissions: {'{'} <span className="hl">contents: read</span> {'}'}{'\n'}
+        uses: actions/checkout@<span className="hl">commit-sha</span>
       </>
     ),
     check: 'The same gates run on every change, whoever wrote it',
     notes: [
       'So, step 2. Remember the 31 percent from the start: exploited vulnerabilities are now the top way in, and most of the code you ship is code you did not write.',
-      'Turn on automatic update pull requests, and make the pipeline fail on a high-severity advisory. An hour, and it keeps working while you sleep.',
+      'Turn on automatic update pull requests, and make the pipeline fail on a high-severity advisory. Then lock down the pipeline itself, because it can reach your code and your secrets. Give it read access, and add more only to the job that needs it. And pin each action to a commit, not a tag: somebody can move a tag to different code. Dependabot keeps the pins up to date. An hour, and it keeps working while you sleep.',
       'And make the gate apply to everything: every change goes through the same tests, audit and review, whoever wrote it. Nothing gets a pass because it looks finished.',
     ],
   },

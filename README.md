@@ -6,9 +6,9 @@ against a real server, on the same stage.
 
 > Knowing the OWASP Top 10 does not tell you where to start on a codebase with no security
 > headers, unvalidated input and CORS set to *. This is the prioritised checklist I wish I had:
-> ten steps from preventing common vulnerabilities and hardening authentication to CI/CD security
-> and DDoS defence, with live demos of the attacks and the fixes in real code, ordered by impact
-> for effort, so you leave with a plan for Monday morning.
+> ten steps from preventing common vulnerabilities and hardening authentication to CI/CD security,
+> DDoS defence and securing your AI features, with live demos of the attacks and the fixes in real
+> code, ordered by impact for effort, so you leave with a plan for Monday morning.
 
 The checklist and every source are in [docs/take-home.md](docs/take-home.md).
 
