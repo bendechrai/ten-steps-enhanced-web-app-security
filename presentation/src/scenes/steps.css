@@ -32,6 +32,7 @@
   right: 80px;
   top: 340px;
   margin: 0;
+  text-wrap: balance;
   font-size: 52px;
   line-height: 1.2;
 }
@@ -57,6 +58,11 @@
 
 /* Code on a step slide stops short of the check panel. */
 [id^='step-'][id$='-fix'].code-card { max-width: 1060px; white-space: pre-wrap; }
+
+/* ---- Who is in the demo, under the hole ---- */
+.step-people { position: absolute; left: 380px; top: 610px; margin: 0; padding: 0; list-style: none; display: flex; }
+.step-people li { width: 860px; font-size: 80px; font-weight: 700; line-height: 1.1; }
+.step-people small { display: block; margin-top: 8px; font-size: 48px; font-weight: 400; color: var(--text); }
 
 /* ---- The running checklist ---- */
 .checklist {

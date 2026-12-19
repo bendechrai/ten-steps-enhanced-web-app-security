@@ -10,7 +10,8 @@ The same five tests as the encryption talk, adapted to this one.
 
 1. **Readable from the back of the room.** Everything on every slide, and in the demos (Ticketbox's
    own pages included), is at least 40 stage pixels. Checked by
-   `npm run audit:legibility -w presentation` with the presentation running.
+   `npm run audit:legibility -w presentation` with the presentation running. Nothing runs off a slide
+   or overlaps: `npm run audit:layout -w presentation`.
 2. **Diagrams follow the narration.** Each step's `notes` records what Ben says at that click.
    `npm run audit:notes -w presentation` prints them in click order and fails if one is missing.
    There is no reference recording of this version yet.
@@ -28,6 +29,8 @@ The same five tests as the encryption talk, adapted to this one.
 - The cast: Alice (a customer), Sam (helpdesk staff), Eve (the attacker). Each owns one colour and
   one shape. No gendered pronouns in on-screen text.
 - Red (`--open`) is a hole that is open; green (`--fixed`) is a fix that is on.
+- Show the attack before the fix: a step with a demo is the hole (`step-N`), the demo (`demo-N`),
+  then the fix (`fix-N`). Introduce the people in a demo on the slide before it.
 - A step is one click. Advance one idea per step, in the order Ben says it.
 - Every figure on screen names its source on screen, at 40 pixels or more.
 - AI in this talk: only where it belongs to a step, woven into that step (step 8 is about it).

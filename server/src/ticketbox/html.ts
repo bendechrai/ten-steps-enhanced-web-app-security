@@ -53,14 +53,14 @@ textarea { display: block; resize: none; field-sizing: content; overflow-wrap: a
 form.search { align-items: flex-start; }
 button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
 ul.tickets { list-style: none; padding: 0; margin: 0; }
-ul.tickets li { padding: 14px 16px; margin-bottom: 10px; background: #fff; border: 2px solid var(--line); border-radius: 12px; }
+ul.tickets li { padding: 4px 16px; margin-bottom: 6px; background: #fff; border: 2px solid var(--line); border-radius: 12px; }
 .id { color: var(--muted); font-family: ui-monospace, monospace; margin-right: 10px; }
 .ticket-body, .comment { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
 .comment .by { color: var(--muted); }
 .assistant { border: 3px dashed var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
 .assistant .by { color: var(--muted); }
 .assistant .draft { margin: 8px 0; overflow-wrap: anywhere; }
-.assistant .calls { margin: 8px 0; padding-left: 1.2em; font-family: ui-monospace, monospace; font-size: 32px; }
+.assistant .calls { margin: 8px 0; padding-left: 1.2em; font-family: ui-monospace, monospace; }
 .assistant .calls .refused { text-decoration: line-through; color: var(--muted); }
 .error { color: var(--bad); font-weight: 700; }
 .login { max-width: 640px; display: grid; gap: 14px; }

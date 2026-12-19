@@ -47,10 +47,12 @@ For each step: what to do, and how to check it holds.
 
 ## For your manager
 
-- The average data breach costs **$4.99M** (IBM, Cost of a Data Breach Report 2026).
-- **31%** of breaches start with an exploited vulnerability, which is what step 2 is for
+- **Are we secure?** Not yet, but these are the ten things to check.
+- **What happens if we're not?** The average data breach costs **$4.99M** (IBM, Cost of a Data
+  Breach Report 2026).
+- **Where do we start?** Steps 1 and 2. **31%** of breaches start with an exploited vulnerability
   (Verizon, 2026 Data Breach Investigations Report).
-- Steps 1 and 2 take a morning.
+- **What will it cost?** A morning for steps 1 and 2, then a few days for each step this sprint.
 
 Every source, with links: [sources.md](sources.md). The demo app and the slides:
 [the repository](https://github.com/bendechrai/ten-steps-enhanced-web-app-security).

@@ -46,6 +46,22 @@ says what the slide or demo shows, what is true, and what was done about it.
   step 1 check recommends (run the policy report-only for a week first), and it keeps the step 4
   attack working until step 4's own fix.
 
+## Before step 2: "minus 7 days" and patching
+
+- Mandiant's estimate means the average exploited bug is attacked before its patch exists, so
+  patching faster cannot help with those. The notes say so: patching closes the 43-day gap, and the
+  other steps are for the time when there is no patch.
+
+## Step 3: how Eve knows what to type
+
+- The bypass names customer 3, which is Eve. She does not need to know that: `' OR 1=1 --` gives
+  the same list. Her own ticket is in it either way, because the first half of the query still
+  finds it. The version on stage says more plainly what she is after: other people's tickets.
+- The second attack names the `users` table and its columns. A real attacker guesses common names,
+  or asks the database for them through the same hole. The demo skips that part.
+- What stops both attacks is the bound parameter. Each is under 60 characters, so the schema would
+  let it through; the notes and the code pop-up call it a second layer.
+
 ## Step 4: the stolen cookie
 
 - **SameSite:** the vulnerable session cookie is `SameSite=None; Secure`, which a cross-site

@@ -1,5 +1,8 @@
 /**
- * One scene per step: the hole, the fix, and how to check the fix holds. AI comes up only where
+ * Each step: the hole, the fix, and how to check the fix holds. A step with a live demo is two
+ * scenes with the demo between them, so the audience sees the attack before its answer: `step-N`
+ * has the hole and who is in it, `fix-N` has the fix and the check. A step told without its demo
+ * is one scene, `step-N`, with all three. AI comes up only where
  * it belongs to the step (step 8 is about it). A running checklist along the bottom shows how far
  * the talk has come, so the audience always knows where they are in the ten.
  *
@@ -12,11 +15,13 @@
  */
 import type { ReactNode } from 'react';
 import { ACTS, STEPS, type Act, type Step } from '@ticketbox/shared';
+import { Character } from '../art/index.tsx';
 import { CodeCard, SceneTitle } from '../art/html.tsx';
-import { show } from '@talk/engine';
+import { show, Svg } from '@talk/engine';
 import { Stat } from './stat.tsx';
 import type { Scene } from '@talk/engine';
 import { sectionTitle } from '@talk/engine';
+import { cast, type Who } from '../theme.ts';
 import './steps.css';
 
 /** The ten steps along the bottom of the slide: ticked once done, outlined while current. */
@@ -35,6 +40,8 @@ export function Checklist({ current }: { current: number }) {
 interface Telling {
   /** The hole, in one line, as it is in Ticketbox. */
   hole: string;
+  /** Who is in the step's demo, introduced on the slide before it. */
+  people?: Who[];
   /** The fix, as a few lines of code. */
   fix: ReactNode;
   /** How to know the fix holds, shown in the panel beside the code. */
@@ -50,16 +57,18 @@ const TELLING: Record<number, Telling> = {
     hole: 'No security headers, and CORS that lets any site read the API with the user’s cookies',
     fix: (
       <>
-        <span className="hl">Content-Security-Policy</span>: default-src 'self'{'\n'}
-        <span className="hl">Strict-Transport-Security</span>: max-age=63072000{'\n'}
+        <span className="hl">Content-Security-Policy</span>:{'\n'}
+        {'  '}default-src 'self'{'\n'}
+        <span className="hl">Strict-Transport-Security</span>: max-age=…{'\n'}
         X-Content-Type-Options: nosniff{'\n'}
-        Access-Control-Allow-Origin: <span className="hl">an allow-list</span>
+        Access-Control-Allow-Origin: <span className="hl">allow-list</span>
       </>
     ),
     check: 'Run the policy report-only for a week, then enforce it',
+    people: ['alice', 'eve'],
     notes: [
-      'Step 1: headers and CORS. Remember the curl output from the start. Star does not even work once cookies are involved, so the code that "fixed" CORS echoes back whatever origin asked, with credentials. Any site your user visits can read their tickets. Let me show you.',
-      'The fix is configuration: an allow-list of origins, and the headers browsers already know how to enforce. HSTS, nosniff, a referrer policy, and a content security policy. Minutes of work.',
+      'Step 1: headers and CORS. Two people to meet first. Alice is a customer of Ticketbox. Eve is our attacker. Now, remember the curl output from the start. Star does not even work once cookies are involved, so the code that "fixed" CORS echoes back whatever origin asked, with credentials. Any site Alice visits can read her tickets. Let me show you.',
+      'The fix you just saw is one part of a bigger one, and all of it is configuration: an allow-list of origins, and the headers browsers already know how to enforce. HSTS, nosniff, a referrer policy, and a content security policy. Minutes of work.',
       'Before you enforce a content security policy, run it report-only for a week and read the reports, because a policy that breaks checkout gets turned off and never turned back on. We will switch it to enforcing in step 4.',
     ],
   },
@@ -91,9 +100,10 @@ const TELLING: Record<number, Telling> = {
       </>
     ),
     check: 'Turn every attack from the demo into a test that must fail first',
+    people: ['eve'],
     notes: [
-      'Step 3: input. On to act two. The search box in Ticketbox takes what you type and puts it straight into a SQL string. Let me show you.',
-      'Two fixes, and you want both. Validate at the edge: a schema that says what a search is. And bind parameters, so input can never become SQL, whatever slips past the schema.',
+      'Step 3: input. The search box in Ticketbox takes what you type and puts it straight into a SQL string. Let me show you.',
+      'Two fixes, and you want both. Bind parameters: that is what stopped Eve, because what she types can never become SQL. And validate at the edge: a schema that says what a search is, as a second layer. Both of her attacks were short enough to pass it, so do not rely on the schema alone.',
       'Then take the payload I just used, and every one like it, and make them tests that fail before the fix and pass after. Then you know the fix is real, not just plausible.',
     ],
   },
@@ -107,8 +117,9 @@ const TELLING: Record<number, Telling> = {
       </>
     ),
     check: 'One encoder for all user content, and the policy now enforced',
+    people: ['eve', 'sam'],
     notes: [
-      'Step 4: output. Same app, different hole. Comments are rendered as HTML. And the people who read every ticket are the staff, the accounts with the most access.',
+      'Step 4: output. Same app, different hole. Comments are rendered as HTML. And someone new: Sam, who works on the helpdesk. Staff read every ticket, and their accounts have the most access. So Eve writes, and Sam reads. Let me show you.',
       'Three layers. Encode output by default, so a comment is text. Mark the session cookie HttpOnly, so a script cannot read it even if one gets in. And now enforce the content security policy from step 1, so an inline script does not run at all.',
       'Make encoding the default, not something each developer has to remember: one place that renders user content, and a review rule that questions any raw HTML render.',
     ],
@@ -123,6 +134,7 @@ const TELLING: Record<number, Telling> = {
       </>
     ),
     check: 'List every route and who may call it, then compare with what you meant',
+    people: ['eve'],
     notes: [
       'Step 5: access control. Number one on the OWASP list, and the easiest to miss in review, because the code that is missing is the bug. Eve is a customer. Let us see what Eve can read.',
       'Check on every request, on the server, that this user may see this thing. Return not found rather than forbidden, so you do not confirm it exists. And the export route that nobody remembers: delete it.',
@@ -167,14 +179,15 @@ const TELLING: Record<number, Telling> = {
     fix: (
       <>
         tools: [<span className="hl">readTicket</span>]  <span className="dim">// not refund()</span>{'\n'}
-        output <span className="dim">→</span> <span className="hl">schema</span> <span className="dim">→</span> escape  <span className="dim">// never raw HTML</span>{'\n'}
+        output <span className="dim">→</span> <span className="hl">schema</span> <span className="dim">→</span> escape  <span className="dim">// never raw</span>{'\n'}
         <span className="hl">evals</span>: injection cases, in CI
       </>
     ),
     check: 'Treat what the model reads, and what it writes, as untrusted',
     rules: 'Prompt injection, output handling, least-privilege tools, and evals in CI',
+    people: ['eve', 'sam'],
     notes: [
-      'Step 8: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, or Eve, is writing part of the prompt. I will show you in a moment.',
+      'Step 8: your AI features. Ticketbox has an assistant that drafts replies to tickets. The ticket is written by a customer. So the customer, and here that is Eve, is writing part of the prompt. Sam presses the button. Let me show you.',
       'Three rules. Give it the fewest tools it needs: it can read a ticket, it cannot issue a refund. Treat its output like user input: validate it against a schema and encode it, never render it raw. And write evals: a set of injection attempts that run in CI, like any other test.',
       'This is the same lesson as steps 3 and 4, one layer up. Prompt injection is injection. Unsafe output handling is XSS. The model is not the security boundary: your code around it is.',
     ],
@@ -189,6 +202,7 @@ const TELLING: Record<number, Telling> = {
       </>
     ),
     check: 'Limits on AI endpoints protect the bill as well as the service',
+    people: ['eve'],
     notes: [
       'Step 9: rate limits, bots and DDoS. Sign-in, password reset, search, anything that sends an email. A script will find them.',
       'Limit per IP and per account on the expensive and sensitive routes, and put the whole site behind a CDN or edge service that can absorb a flood. Your provider almost certainly has one.',
@@ -213,7 +227,28 @@ const TELLING: Record<number, Telling> = {
   },
 };
 
-function StepView({ step }: { step: Step }) {
+const ROLE: Record<Who, string> = { alice: 'A customer', sam: 'Helpdesk staff', eve: 'The attacker' };
+
+/** Who is in the demo that follows, by name and role. */
+function People({ who }: { who: Who[] }) {
+  return (
+    <>
+      <Svg>
+        {who.map((person, index) => <Character key={person} who={person} x={80 + index * 860} y={520} scale={1.3} />)}
+      </Svg>
+      <ul className="step-people">
+        {who.map((person) => (
+          <li key={person} style={{ color: cast[person].color }}>{cast[person].name}<small>{ROLE[person]}</small></li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** `hole` stops at the hole, before the demo; `fix` opens with the fix, after it; `whole` builds from one to the other. */
+type Part = 'hole' | 'fix' | 'whole';
+
+function StepView({ step, part }: { step: Step; part: Part }) {
   const telling = TELLING[step.number];
   return (
     <>
@@ -228,24 +263,29 @@ function StepView({ step }: { step: Step }) {
         </div>
       </header>
       <p className="step-hole"><b>The hole:</b> {telling.hole}</p>
-      <CodeCard id={`step-${step.number}-fix`} left={80} top={540} hidden>{telling.fix}</CodeCard>
-      <aside className={telling.rules ? 'step-check step-check-ai' : 'step-check'} id={`step-${step.number}-check`} style={{ opacity: 0 }}>
-        <h2>{telling.rules ? 'Where AI needs checks' : 'Check'}</h2>
-        {telling.rules && <p>{telling.rules}</p>}
-        <p className={telling.rules ? 'step-check-then' : undefined}>{telling.rules && <b>Check: </b>}{telling.check}</p>
-      </aside>
+      {part === 'hole' ? <People who={telling.people ?? []} /> : (
+        <>
+          <CodeCard id={`step-${step.number}-fix`} left={80} top={540} hidden={part === 'whole'}>{telling.fix}</CodeCard>
+          <aside className={telling.rules ? 'step-check step-check-ai' : 'step-check'} id={`step-${step.number}-check`} style={{ opacity: 0 }}>
+            <h2>{telling.rules ? 'Where AI needs checks' : 'Check'}</h2>
+            {telling.rules && <p>{telling.rules}</p>}
+            <p className={telling.rules ? 'step-check-then' : undefined}>{telling.rules && <b>Check: </b>}{telling.check}</p>
+          </aside>
+        </>
+      )}
       <Checklist current={step.number} />
     </>
   );
 }
 
+/** A step told on one slide, without its demo. */
 function stepScene(step: Step): Scene {
   const [opening, afterFix, afterCheck] = TELLING[step.number].notes;
   return {
     id: `step-${step.number}`,
     title: `Step ${step.number}: ${step.title}`,
     notes: opening,
-    View: () => <StepView step={step} />,
+    View: () => <StepView step={step} part="whole" />,
     steps: [
       { notes: afterFix, build: (tl) => { show(tl, `#step-${step.number}-fix`); } },
       { notes: afterCheck, build: (tl) => { show(tl, `#step-${step.number}-check`); } },
@@ -254,6 +294,23 @@ function stepScene(step: Step): Scene {
 }
 
 export const stepScenes: Record<number, Scene> = Object.fromEntries(STEPS.map((step) => [step.number, stepScene(step)]));
+
+/** A step with its demo: the hole, then the attack, then the fix and how to check it. */
+export function withDemo(number: number, demo: Scene): Scene[] {
+  const step = STEPS[number - 1];
+  const [opening, afterFix, afterCheck] = TELLING[number].notes;
+  return [
+    { id: `step-${number}`, title: `Step ${number}: ${step.title}`, notes: opening, View: () => <StepView step={step} part="hole" />, steps: [] },
+    demo,
+    {
+      id: `fix-${number}`,
+      title: `Step ${number}: the fix`,
+      notes: afterFix,
+      View: () => <StepView step={step} part="fix" />,
+      steps: [{ notes: afterCheck, build: (tl) => { show(tl, `#step-${number}-check`); } }],
+    },
+  ];
+}
 
 // ---------------------------------------------------------------------------------------------
 // Two figures that open a step
@@ -294,7 +351,7 @@ export const raceScene: Scene = {
   steps: [
     {
       notes:
-        'And us? For the bugs we know are being exploited right now, the median time to fix is 43 days, and only about a quarter were fully fixed last year. That gap is why updating your dependencies is a Monday job, not a quarterly one.',
+        'And us? For the bugs we know are being exploited right now, the median time to fix is 43 days, and only about a quarter were fully fixed last year. So there are two problems here. Patching faster closes the 43 days, and that is why it is a Monday job, not a quarterly one. It cannot help in the week before a patch exists. For that week you need everything else in this talk, so that one bug is not enough on its own.',
       build: (tl) => { show(tl, '#race-us'); },
     },
   ],
@@ -328,7 +385,7 @@ export const aiDoorScene: Scene = {
 
 const ACT_NOTES: Record<Act, string> = {
   1: 'Act one: lock the doors. Two steps that are mostly configuration, for Monday morning.',
-  2: 'Act two: fix the code. This is where the demos are: the same app, attacked, then fixed, then attacked again.',
+  2: 'Act two: fix the code. You will see the same pattern each time: the hole, the attack, then the fix.',
   3: 'Act three: watch the new doors. The AI features you are adding, the bots that will find them, and knowing when something goes wrong.',
 };
 

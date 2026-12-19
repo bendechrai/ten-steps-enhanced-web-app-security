@@ -20,17 +20,18 @@
   position: absolute;
   left: 80px;
   right: 80px;
-  top: 260px;
+  top: 210px;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 36px;
 }
-.case li { display: grid; grid-template-columns: 560px 1fr; column-gap: 48px; align-items: center; }
-.case b { font-size: 120px; line-height: 1; letter-spacing: -0.03em; color: var(--cipher); }
-.case span { font-size: 56px; font-weight: 700; line-height: 1.2; }
+.case li { display: grid; grid-template-columns: 600px 1fr; column-gap: 48px; align-items: center; }
+/* The same speech bubbles as the questions in the hook. */
+.case b { padding: 24px 32px; border-radius: 28px 28px 28px 6px; background: var(--paper, #f2f4f8); color: var(--ink); font-size: 48px; line-height: 1.15; }
+.case span { font-size: 52px; font-weight: 700; line-height: 1.15; }
 .case small { display: block; margin-top: 8px; font-size: 40px; font-weight: 400; color: var(--muted); }
 
 /* Stops 80px short of the QR code. */
