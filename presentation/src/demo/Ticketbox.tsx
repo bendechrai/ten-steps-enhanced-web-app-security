@@ -90,6 +90,20 @@ function fillIn(frame: HTMLIFrameElement | null, { field, text }: Fill): boolean
   }
 }
 
+/** The browser draws a bare JSON answer (step 5's old export) far too small for a room: show the same text at the stage's size. */
+function enlargeJson(frame: HTMLIFrameElement | null): void {
+  try {
+    const page = frame?.contentDocument;
+    if (page?.contentType !== 'application/json') return;
+    const text = page.createElement('pre');
+    text.textContent = page.querySelector('pre')?.textContent ?? '';
+    Object.assign(text.style, { margin: '24px', font: '40px/1.3 ui-monospace, monospace', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' });
+    page.body.replaceChildren(text);
+  } catch {
+    // Another origin's page.
+  }
+}
+
 /** Bring the assistant's draft into view, if the page has one: it sits below the comments, off the bottom of the frame. */
 function showDraft(frame: HTMLIFrameElement | null): void {
   const page = frame?.contentWindow;
@@ -119,6 +133,7 @@ function Browser({ pane, who, moves, start = '/login' }: { pane: Pane; who: stri
   // Keep the address bar honest when a link or form inside the page moves it. Eve's site is
   // another origin, so its address cannot be read: the bar keeps the one we sent it to.
   const onLoad = useCallback(() => {
+    enlargeJson(frame.current);
     if (waiting.current) fillIn(frame.current, waiting.current);
     else showDraft(frame.current);
     waiting.current = null;

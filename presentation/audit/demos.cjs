@@ -25,6 +25,7 @@ const EXPECTED = [
   /^blocked GET \/tb\/a\/api\/tickets$/, // step 1, fixed: the browser keeps the answer from Eve's site
   /^404 GET \/tb\/[ab]\/tickets\/x$/, // step 4: the attack's <img src=x>, which has to fail to run its onerror
   /^404 GET \/tb\/b\/tickets\/1041$/, // step 5, fixed: Alice's ticket is not found for Eve
+  /^404 GET \/tb\/b\/api\/v0\/export$/, // and the old export is gone
 ];
 /** The console's versions of the same failures. They do not say which request, so `failed` is used instead. */
 const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetch at .* blocked by CORS policy)/;
@@ -185,9 +186,15 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
     await move('Sign in as Eve');
     await move('Ticket 1041');
     check('Eve reads Alice\'s billing ticket', (await pageText('b')).includes('8842'));
+    await move('The old export');
+    check('and everyone\'s details, from the old export', (await pageText('b')).includes('priya@example.org'));
+    await legible('Demo 5, the old export');
+    await snap('demo5-export');
     await toggle();
     await move('Ticket 1041');
     check('with step 5 fixed, it is not found', (await pageText('b')).includes('not found'));
+    await move('The old export');
+    check('and nor is the old export', !(await pageText('b')).includes('priya@example.org'));
   }
 
   // ---------------------------------------------------------------------------------------
