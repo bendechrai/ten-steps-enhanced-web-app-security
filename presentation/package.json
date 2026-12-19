@@ -11,6 +11,7 @@
     "audit:legibility": "node ../engine/audit/legibility.cjs",
     "audit:screenshots": "node ../engine/audit/screenshots.cjs",
     "audit:demos": "node audit/demos.cjs",
+    "audit:layout": "node audit/layout.cjs",
     "audit:notes": "node ../engine/audit/notes.cjs"
   },
   "dependencies": {

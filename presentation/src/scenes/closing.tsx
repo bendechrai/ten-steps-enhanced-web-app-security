@@ -46,20 +46,22 @@ const takeHome: Scene = {
   steps: [],
 };
 
+/** The four questions from the hook (opening.tsx), in the same words, each with its answer. */
 const CASE = [
-  { figure: '$4.99M', says: 'is what the average breach costs', source: 'IBM 2026' },
-  { figure: '31%', says: 'of breaches start with an exploited vulnerability, which is what step 2 is for', source: 'Verizon DBIR 2026' },
-  { figure: '1 morning', says: 'is what steps 1 and 2 take', source: 'This talk' },
+  { asked: 'Are we secure?', says: 'Not yet, but we know what to check', source: 'The ten steps' },
+  { asked: 'What happens if we’re not?', says: 'The average breach costs $4.99M', source: 'IBM, Cost of a Data Breach Report 2026' },
+  { asked: 'Where do we start?', says: 'Steps 1 and 2. 31% of breaches start with an exploited vulnerability', source: 'Verizon, Data Breach Investigations Report 2026' },
+  { asked: 'What will it cost?', says: 'A morning for steps 1 and 2, then a few days for each step this sprint', source: 'Estimates from this talk' },
 ];
 
 function CaseView() {
   return (
     <>
-      <SceneTitle>For your manager</SceneTitle>
+      <SceneTitle>Four questions, <em>four answers</em></SceneTitle>
       <ul className="case">
         {CASE.map((line, index) => (
-          <li key={line.figure} id={`case-${index}`} style={index === 0 ? undefined : { opacity: 0 }}>
-            <b>{line.figure}</b>
+          <li key={line.asked} id={`case-${index}`} style={index === 0 ? undefined : { opacity: 0 }}>
+            <b>{line.asked}</b>
             <span>{line.says}<small>{line.source}</small></span>
           </li>
         ))}
@@ -70,12 +72,13 @@ function CaseView() {
 
 const forYourManager: Scene = {
   id: 'close-case',
-  title: 'For your manager',
-  notes: 'And when you take this back to your manager, or your client, this is the case in three lines. A breach costs about five million dollars on average.',
+  title: 'Four questions, four answers',
+  notes: 'Remember the four questions your manager, or your client, walked over with? Now you can answer them. Are we secure? Not yet, and that is an honest answer, because now it comes with a list of ten things to check.',
   View: CaseView,
   steps: [
-    { notes: 'About a third of them start with an exploited vulnerability, which is what step 2 is for.', build: (tl) => { show(tl, '#case-1'); } },
-    { notes: 'And the first two steps take a morning. That is not a hard sell.', build: (tl) => { show(tl, '#case-2'); } },
+    { notes: 'What happens if we are not? A breach costs about five million dollars on average.', build: (tl) => { show(tl, '#case-1'); } },
+    { notes: 'Where do we start? Steps 1 and 2. About a third of breaches start with an exploited vulnerability, and step 2 is for the ones that already have a patch.', build: (tl) => { show(tl, '#case-2'); } },
+    { notes: 'And what will it cost? A morning for the first two, then a few days for each step this sprint. Next to five million dollars, that is not a hard sell.', build: (tl) => { show(tl, '#case-3'); } },
   ],
 };
 

@@ -93,7 +93,7 @@ service `web`, built from this branch with the Dockerfile's `talk` stage. It dep
 | `presentation/src/scenes` | The scenes: opening, the ten steps, the take-home, and the cuts |
 | `presentation/src/demo/Ticketbox.tsx` | The demo scene: two browsers side by side, and what the server saw |
 | `presentation/src/engine` | Deck, timeline, outline; copied from the encryption talk (see `docs/outline-mode.md`) |
-| `presentation/audit` | Browser audits: legibility, notes, screenshots, and the demos played through |
+| `presentation/audit` | Browser audits: legibility, layout, notes, screenshots, and the demos played through |
 
 ## Docs
 

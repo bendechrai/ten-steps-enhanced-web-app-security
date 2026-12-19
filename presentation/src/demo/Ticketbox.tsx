@@ -1,13 +1,14 @@
 /**
  * A live demo as a scene: the real Ticketbox, in two browsers side by side, against the real
- * server. Browser A is the victim (Alice, or Sam from the helpdesk); browser B is Eve.
+ * server. Browser A is the victim (Alice, or Sam from the helpdesk); browser B is Eve. A demo that
+ * only needs Eve has her browser alone.
  *
  * Opening a demo sets the server's fix switches to "every step before this one is done", so each
  * demo starts from where the talk is. The button in the header opens the code with the bug in it, and
  * a switch that fixes it, in the app as well: run the attack, fix the code, run it again.
  *
  * "Behind the scenes" swaps browser A for what the server saw: each request, the SQL it ran, the
- * headers it sent back, and what reached Eve's collector.
+ * headers it sent back, and what reached Eve's collector, which comes first when a step fills it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fixedThrough, STEPS, type Exchange, type FixId, type Inspection } from '@ticketbox/shared';
@@ -40,8 +41,10 @@ export interface Move {
 
 export interface DemoPlan {
   step: number;
-  /** Who each browser starts as, for the label above it. */
-  who: Record<Pane, string>;
+  /** Whose browser each is, for the label above it. Leave `a` out for a demo that only needs Eve's. */
+  who: { a?: string; b: string };
+  /** Where a browser starts, if not at Ticketbox's sign-in page. */
+  start?: Partial<Record<Pane, string>>;
   moves: Move[];
 }
 
@@ -87,9 +90,20 @@ function fillIn(frame: HTMLIFrameElement | null, { field, text }: Fill): boolean
   }
 }
 
-function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] }) {
+/** Bring the assistant's draft into view, if the page has one: it sits below the comments, off the bottom of the frame. */
+function showDraft(frame: HTMLIFrameElement | null): void {
+  const page = frame?.contentWindow;
+  try {
+    const draft = page?.document.querySelector('.assistant .draft')?.closest('.assistant');
+    if (page && draft) page.scrollBy(0, draft.getBoundingClientRect().top - 24);
+  } catch {
+    // Another origin's page.
+  }
+}
+
+function Browser({ pane, who, moves, start = '/login' }: { pane: Pane; who: string; moves: Move[]; start?: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [path, setPath] = useShared(`path-${pane}`, '/login');
+  const [path, setPath] = useShared(`path-${pane}`, start);
   const [typed, setTyped] = useState(path);
   const name = `tb-${pane}`;
   /** What a button last typed, shared so the notes window's button types on the stage too. */
@@ -106,6 +120,7 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
   // another origin, so its address cannot be read: the bar keeps the one we sent it to.
   const onLoad = useCallback(() => {
     if (waiting.current) fillIn(frame.current, waiting.current);
+    else showDraft(frame.current);
     waiting.current = null;
     let here: string;
     try {
@@ -118,8 +133,8 @@ function Browser({ pane, who, moves }: { pane: Pane; who: string; moves: Move[] 
     if (here && here !== path) setPath(here);
   }, [pane, path, setPath]);
 
-  /** A Ticketbox path, one of Eve's own pages (step 9), or a whole address on another origin. */
-  const src = (to: string) => (/^(https?:\/\/|\/eve\/)/.test(to) ? to : `/tb/${pane}${to}`);
+  /** A Ticketbox path, one of Eve's own pages (step 9), an empty tab, or a whole address on another origin. */
+  const src = (to: string) => (/^(https?:\/\/|\/eve\/|about:blank$)/.test(to) ? to : `/tb/${pane}${to}`);
 
   const go = (to: string) => {
     setPath(to);
@@ -196,20 +211,32 @@ function Inspector({ step }: { step: number }) {
   const load = useCallback(async () => (await fetch('/api/ticketbox')).json() as Promise<Inspection>, []);
   const { data } = usePolling(load, 800);
   if (!data) return <section className="inspector tb-inspector"><p className="muted">Asking the server…</p></section>;
-  return (
-    <section className="inspector tb-inspector">
+  const requests = (
+    <>
       <h2>What the server saw</h2>
       <Requests exchanges={data.exchanges} />
-      <h2>Eve&rsquo;s collector</h2>
-      {data.loot.length === 0
-        ? <p className="muted">Nothing yet.</p>
-        : <ol className="tb-loot">{data.loot.slice(0, 3).map((loot) => <li key={loot.id}><code>{loot.data}</code></li>)}</ol>}
+    </>
+  );
+  // In the steps where Eve takes something away with her, that is what the audience came to see.
+  const collects = [1, 4, 8].includes(step);
+  return (
+    <section className="inspector tb-inspector">
+      {!collects && requests}
       {step === 8 && (
         <>
           <h2>Refunds issued</h2>
           {data.refunds.length === 0
             ? <p className="muted">None.</p>
             : <ol className="tb-loot">{data.refunds.slice(-3).reverse().map((refund) => <li key={refund.id}><code>${refund.amount} on #{refund.ticketId}, by the {refund.issuedBy}</code></li>)}</ol>}
+        </>
+      )}
+      {collects && (
+        <>
+          <h2>Eve&rsquo;s collector</h2>
+          {data.loot.length === 0
+            ? <p className="muted">Nothing yet.</p>
+            : <ol className="tb-loot">{data.loot.slice(0, 3).map((loot) => <li key={loot.id}><code>{loot.data}</code></li>)}</ol>}
+          {requests}
         </>
       )}
       <h2>Steps done</h2>
@@ -304,14 +331,16 @@ function TicketboxDemo({ id, heading, plan }: { id: string; heading: string; pla
       </header>
       <div className="demo-body tb-body">
         {/* Both browsers stay mounted, so neither loses its page when one is tucked away. */}
-        <div className={inspecting ? 'tb-slot tucked' : 'tb-slot'}>
-          <Scope.Provider value={`${id}/a`}>
-            <Browser pane="a" who={plan.who.a} moves={plan.moves.filter((move) => move.pane === 'a')} />
-          </Scope.Provider>
-        </div>
+        {plan.who.a && (
+          <div className={inspecting ? 'tb-slot tucked' : 'tb-slot'}>
+            <Scope.Provider value={`${id}/a`}>
+              <Browser pane="a" who={plan.who.a} start={plan.start?.a} moves={plan.moves.filter((move) => move.pane === 'a')} />
+            </Scope.Provider>
+          </div>
+        )}
         <div className="tb-slot">
           <Scope.Provider value={`${id}/b`}>
-            <Browser pane="b" who={plan.who.b} moves={plan.moves.filter((move) => move.pane === 'b')} />
+            <Browser pane="b" who={plan.who.b} start={plan.start?.b} moves={plan.moves.filter((move) => move.pane === 'b')} />
           </Scope.Provider>
         </div>
         {inspecting && <Inspector step={plan.step} />}

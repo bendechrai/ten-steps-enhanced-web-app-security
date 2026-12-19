@@ -15,7 +15,10 @@ const allowed = process.env.VITE_ALLOWED_HOSTS;
 const allowedHosts: true | string[] | undefined =
   allowed === 'all' ? true : allowed?.split(',').map((name) => name.trim()).filter(Boolean);
 
-const options = { port: 5173, host, allowedHosts, proxy: { '/api': server, '/tb': server, '/eve': server } };
+// Keep the address the browser asked for (changeOrigin: false): the server works out the stage's and
+// Eve's addresses from it, and step 1's collector needs them to match.
+const proxied = { target: server, changeOrigin: false };
+const options = { port: 5173, host, allowedHosts, proxy: { '/api': proxied, '/tb': proxied, '/eve': proxied } };
 
 export default defineConfig({
   plugins: [react()],

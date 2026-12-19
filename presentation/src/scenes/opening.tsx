@@ -121,7 +121,7 @@ const cost: Scene = {
   id: 'open-cost',
   title: 'What happens if we’re not? The cost',
   notes:
-    'First question your manager will ask: what does it cost if we get this wrong? IBM\'s report this year puts the average breach at just under five million US dollars. That is the number to bring to a budget conversation.',
+    'Take the second question first, because it has a number. What happens if we are not secure? IBM\'s report this year puts the average breach at just under five million US dollars. That is the number to bring to a budget conversation.',
   View: CostView,
   steps: [
     {
@@ -152,7 +152,7 @@ const door: Scene = {
   id: 'open-door',
   title: 'How do they get in?',
   notes:
-    'Second: how do they get in? The top answer in Verizon\'s report used to be stolen credentials. This year it is exploiting a vulnerability: about a third of breaches. That is a bug in code someone like us shipped, or a library we depend on.',
+    'And how do they get in? The top answer in Verizon\'s report used to be stolen credentials. This year it is exploiting a vulnerability: about a third of breaches. That is a bug in code someone like us shipped, or a library we depend on.',
   View: DoorView,
   steps: [],
 };

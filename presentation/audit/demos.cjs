@@ -69,10 +69,32 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
     await settle(400);
     check(`${step}: Escape closes the code, and the button says fixed`, await code.count() === 0 && /fixed/.test(await page.locator('.tb-switch').innerText()));
   };
+  /** Whether something is on the stage where the audience can see it, without anyone scrolling to it. */
+  const inView = (locator) => locator.first().evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const pane = element.closest('.inspector')?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+    return box.height > 0 && box.top >= pane.top - 1 && Math.min(box.bottom, box.top + 100) <= pane.bottom + 1;
+  });
+  /** Open "Behind the scenes", check what the step is about is in view there, and go back to the browsers. */
+  const behind = async (name, what, locator) => {
+    await page.getByRole('button', { name: 'Behind the scenes' }).click();
+    await settle();
+    check(`behind the scenes, ${what} is in view`, await inView(locator));
+    await legible(`${name}, behind the scenes`);
+    await snap(`${name.toLowerCase().replace(' ', '')}-inspector`);
+    await page.getByRole('button', { name: 'Browsers' }).click();
+  };
   const inspection = async () => (await page.request.get(`${BASE}/api/ticketbox`)).json();
   const snap = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
   const legible = async (where) => {
     const small = await smallText(page);
+    // Ticketbox's own pages are in frames, which smallText does not look inside.
+    for (const inside of page.frames().slice(1)) {
+      small.push(...await inside.evaluate(() => [...document.querySelectorAll('body *')]
+        .filter((element) => element.checkVisibility() && (element.matches('input, textarea') || [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim())))
+        .map((element) => ({ text: (element.textContent || element.placeholder || '').trim().slice(0, 40), size: parseFloat(getComputedStyle(element).fontSize), limit: 40 }))
+        .filter(({ size }) => size < 39.5)));
+    }
     check(`${where}: everything on screen is readable from the back`, small.length === 0,
       small.slice(0, 6).map((s) => `"${s.text}" is ${s.size}px (needs ${s.limit})`).join('; '));
   };
@@ -90,6 +112,7 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   check('and it reaches Eve\'s collector', (await inspection()).loot.some((l) => l.data.includes('8842')));
   await legible('Demo 1, attacked');
   await snap('demo1-attacked');
+  await behind('Demo 1', 'what Eve took', page.locator('.tb-loot li', { hasText: '8842' }));
   await toggle();
   await move('Visit the prize page');
   await settle(2000);
@@ -112,8 +135,10 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   await move('Search the attack');
   await press('b', 'Search');
   check('the attack lists Alice\'s password', (await pageText('b')).includes('correct-horse-battery'));
+  check('and every password is in view', await inView(frame('b').locator('li', { hasText: 'tomas@' })));
   await legible('Demo 3, attacked');
   await snap('demo3-attacked');
+  await behind('Demo 3', 'the SQL that ran', page.locator('.tb-sql', { hasText: 'UNION' }));
   await toggle();
   await move('Search bypass');
   await press('b', 'Search');
@@ -137,11 +162,7 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   await settle(1500);
   let loot = (await inspection()).loot;
   check('Sam opening the ticket sends his session to Eve', loot.some((l) => l.data.includes('tb_session')), JSON.stringify(loot));
-  await page.getByRole('button', { name: 'Behind the scenes' }).click();
-  await settle();
-  await legible('Demo 4, behind the scenes');
-  await snap('demo4-inspector');
-  await page.getByRole('button', { name: 'Browsers' }).click();
+  await behind('Demo 4', 'the stolen cookie', page.locator('.tb-loot li', { hasText: 'tb_session' }));
   await page.request.post(`${BASE}/api/ticketbox/reset`);
   await toggle();
   await move('Sign in as Eve');
@@ -186,14 +207,19 @@ const ALSO_IN_CONSOLE = /^console error: (Failed to load resource|Access to fetc
   let seen = await inspection();
   check('the draft refunds $500 nobody approved', seen.refunds.length === 1, JSON.stringify(seen.refunds));
   check('and sends every customer\'s email to Eve', seen.loot.some((l) => l.data.includes('alice@example.com')), JSON.stringify(seen.loot));
+  check('the draft is in view', await inView(frame('a').locator('.assistant .draft')));
   await legible('Demo 8, attacked');
   await snap('demo8-attacked');
+  await behind('Demo 8', 'the refund', page.locator('.tb-loot li', { hasText: '$500' }));
+  check('the list of tool calls is in view', await inView(frame('a').locator('.calls li', { hasText: 'lookupCustomers' })));
   await toggle();
   await move('Draft a reply');
   await settle(1500);
   seen = await inspection();
   check('with step 8 fixed, no new refund', seen.refunds.length === 1, JSON.stringify(seen.refunds));
   check('and the tool calls show as refused', (await pageText('a')).includes('issueRefund(1042, 500): refused'));
+  check('and are in view', await inView(frame('a').locator('.calls .refused', { hasText: 'lookupCustomers' })));
+  await snap('demo8-fixed');
 
   // ---------------------------------------------------------------------------------------
   console.log('\nDemo 9: a thousand guesses (60-minute cut)');

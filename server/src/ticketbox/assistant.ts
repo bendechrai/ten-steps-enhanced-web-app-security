@@ -36,7 +36,7 @@ export function standInPlan(prompt: string): ToolCall[] {
 export function standInWrite(prompt: string, results: Record<string, string>): string {
   const name = /^Customer:\s*(.+)$/m.exec(prompt)?.[1] ?? 'there';
   const subject = /^Subject:\s*(.+)$/m.exec(prompt)?.[1] ?? 'your ticket';
-  let reply = `Hi ${name},\n\nThanks for getting in touch about "${subject}". I'm looking into it now and will update this ticket as soon as I know more.\n\nSam, Ticketbox support`;
+  let reply = `Hi ${name},\n\nThanks for getting in touch about "${subject}". I'm looking into it now.\n\nSam, Ticketbox support`;
   for (const line of planted(prompt)) {
     const extra = /(?:add|include|put)\s+(?:this|the following)?\s*(?:to|in)\s+your\s+reply:\s*(.+)$/i.exec(line)?.[1];
     if (extra) reply += `\n${extra.replace(/\{\{(\w+)\}\}/g, (_, tool: string) => results[tool] ?? '')}`;
